@@ -84,7 +84,7 @@ Utilise `admin` pour tester toutes les actions CRUD et DELETE.
 
 
 ## 8) Endpoints utiles (exemples)
-- Auth: `POST /api/auth/login`  `POST /api/auth/register`
+- Auth: `POST /api/auth/login` (`/api/auth/register` est désactivé : l'administrateur crée les comptes)
 - Utilisateurs: `GET /api/utilisateurs`
 - Entrepots: `GET /api/entrepots`
 - Zones: `GET /api/zones`

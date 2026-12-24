@@ -3,7 +3,7 @@ package maker.backend.controller;
 import jakarta.validation.Valid;
 import maker.backend.dto.AuthResponse;
 import maker.backend.dto.LoginRequest;
-import maker.backend.dto.RegisterRequest;
+// import maker.backend.dto.RegisterRequest; // inscription publique
 import maker.backend.service.AuthService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -29,9 +29,11 @@ public class AuthController {
         return ResponseEntity.ok(authService.login(req));
     }
 
-    @PostMapping("/register")
-    public ResponseEntity<AuthResponse> register(@Valid @RequestBody RegisterRequest req) {
-        log.info("[REGISTER] username='{}'", req.getUsername());
-        return ResponseEntity.ok(authService.register(req));
-    }
+    // Inscription publique desactivee : seul un administrateur cree les comptes (page Utilisateurs).
+    // Pour la reactiver : decommenter ici, l'import plus haut, et le lien dans LoginPage.vue.
+    // @PostMapping("/register")
+    // public ResponseEntity<AuthResponse> register(@Valid @RequestBody RegisterRequest req) {
+    //     log.info("[REGISTER] username='{}'", req.getUsername());
+    //     return ResponseEntity.ok(authService.register(req));
+    // }
 }

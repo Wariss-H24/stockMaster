@@ -47,8 +47,9 @@ class ApiIntegrationTests {
     @Test
     void compteDesactivePuisSupprime_leTokenNeFonctionnePlus() throws Exception {
         String nom = "temp-" + UUID.randomUUID();
-        String token = lire(appel(HttpMethod.POST, "/api/auth/register", null,
-                Map.of("username", nom, "motDePasse", "secret", "nomComplet", "Temp"))).get("token").asText();
+        lire(appel(HttpMethod.POST, "/api/utilisateurs", admin(), Map.of("username", nom,
+                "motDePasse", "secret", "nomComplet", "Temp", "roles", List.of("MAGASINIER"))));
+        String token = token(nom, "secret");
         assertThat(appel(HttpMethod.GET, "/api/produits", token, null).getStatusCode().value()).isEqualTo(200);
 
         String url = "/api/utilisateurs/" + utilisateurs.findByUsername(nom).orElseThrow().getId();
@@ -57,6 +58,15 @@ class ApiIntegrationTests {
 
         appel(HttpMethod.DELETE, url, admin(), null);
         assertThat(appel(HttpMethod.GET, "/api/produits", token, null).getStatusCode().value()).isEqualTo(401);
+    }
+
+    @Test
+    void inscriptionPubliqueDesactivee_aucunCompteCree() {
+        String nom = "intrus-" + UUID.randomUUID();
+        assertThat(appel(HttpMethod.POST, "/api/auth/register", null,
+                Map.of("username", nom, "motDePasse", "secret", "nomComplet", "Intrus"))
+                .getStatusCode().value()).isEqualTo(404);
+        assertThat(utilisateurs.findByUsername(nom)).isEmpty();
     }
 
     @Test

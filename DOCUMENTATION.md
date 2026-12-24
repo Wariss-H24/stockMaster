@@ -369,7 +369,7 @@ Filtre Spring exécuté à **chaque requête HTTP**.
 Définit les règles d'accès globales :
 
 ```
-/api/auth/**          → public (login, register)
+/api/auth/**          → public (login ; register est commenté)
 /h2-console/**        → public (dev)
 /api/utilisateurs/**  → ROLE_ADMIN seulement
 GET /api/**           → tous les rôles connectés
@@ -575,7 +575,7 @@ produitApi     → findAll(), creer(), modifier(), supprimer()
 ### 5.6 Vues
 
 #### `LoginPage.vue`
-Page d'authentification. Deux modes : **connexion** et **inscription**.
+Page d'authentification. Le mode **inscription** est commenté : seul un administrateur crée les comptes, depuis la page Utilisateurs.
 
 Fonctionnalités :
 - Toggle show/hide mot de passe

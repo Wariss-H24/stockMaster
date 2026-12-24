@@ -88,10 +88,13 @@
           </button>
         </form>
 
+        <!-- Inscription publique désactivée : seul un administrateur crée les comptes (page Utilisateurs).
+             Pour la réactiver : décommenter ce bloc et register() dans AuthController.java.
         <p class="auth-switch">
           {{ mode === 'login' ? 'Pas encore de compte ?' : 'Déjà un compte ?' }}
           <button type="button" @click="basculer">{{ mode === 'login' ? "S'inscrire" : 'Se connecter' }}</button>
         </p>
+        -->
       </div>
     </main>
   </div>
