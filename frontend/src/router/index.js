@@ -53,6 +53,7 @@ const router = createRouter({ history: createWebHistory(), routes })
 
 router.beforeEach((to, from, next) => {
   if (to.meta.public) return next()
+
   if (!authStore.estConnecte) {
     sessionStorage.setItem('sm_redirect_after_login', to.fullPath)
     return next('/login')

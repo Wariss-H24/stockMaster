@@ -430,6 +430,8 @@ export default {
             : `${this.selectionItem.code} — ${this.selectionItem.codeComplet}`,
           id: this.selectionId
         }
+      } catch (e) {
+        console.error('Erreur génération QR:', e)
       } finally {
         this.chargementQr = false
       }
