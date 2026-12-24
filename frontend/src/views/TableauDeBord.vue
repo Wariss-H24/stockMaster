@@ -1,429 +1,398 @@
 <template>
   <div class="dashboard">
-
-    <!-- En-tête avec date -->
-    <div class="page-header" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;">
+    <header class="entete">
       <div>
         <h1 class="page-title">Tableau de bord</h1>
-        <p class="page-subtitle">Vue en temps réel — {{ dateActuelle }}</p>
+        <p class="page-subtitle">Bonjour {{ auth.user?.nomComplet }}, nous sommes le {{ dateActuelle }}.</p>
       </div>
-      <button class="btn btn-outline btn-sm" @click="charger" :disabled="chargement">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
-          <path d="M4 4v5h.58M20 20v-5h-.58M4.58 9A8 8 0 0120 13.42M19.42 15A8 8 0 014 10.58"
-                stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-        </svg>
-        Actualiser
-      </button>
-    </div>
-
-    <!-- Skeleton loader -->
-    <div v-if="chargement" class="skeleton-grid">
-      <div v-for="i in 8" :key="i" class="skeleton-card"></div>
-    </div>
-
-    <!-- KPIs principaux -->
-    <div v-else class="kpi-grid">
-      <div class="kpi-card kpi-navy">
-        <div class="kpi-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M3 9.5L12 4l9 5.5V20a1 1 0 01-1 1H4a1 1 0 01-1-1V9.5z" stroke="currentColor" stroke-width="2"/><path d="M9 21V12h6v9" stroke="currentColor" stroke-width="2"/></svg></div>
-        <div>
-          <p class="kpi-label">Entrepôts actifs</p>
-          <p class="kpi-value">{{ kpis.nbEntrepots }}</p>
-        </div>
-      </div>
-
-      <div class="kpi-card kpi-blue">
-        <div class="kpi-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M20 7H4a1 1 0 00-1 1v10a1 1 0 001 1h16a1 1 0 001-1V8a1 1 0 00-1-1z" stroke="currentColor" stroke-width="2"/><path d="M16 7V5a2 2 0 00-2-2h-4a2 2 0 00-2 2v2" stroke="currentColor" stroke-width="2"/></svg></div>
-        <div>
-          <p class="kpi-label">Produits référencés</p>
-          <p class="kpi-value">{{ kpis.nbProduits }}</p>
-        </div>
-      </div>
-
-      <div class="kpi-card kpi-danger">
-        <div class="kpi-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" stroke="currentColor" stroke-width="2"/><path d="M12 9v4M12 17h.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></div>
-        <div>
-          <p class="kpi-label">Stocks critiques</p>
-          <p class="kpi-value">{{ kpis.nbStocksCritiques }}</p>
-          <p class="kpi-sub" v-if="kpis.nbStocksCritiques > 0">⚠ Action requise</p>
-        </div>
-      </div>
-
-      <div class="kpi-card kpi-success">
-        <div class="kpi-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M20 6L9 17l-5-5" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
-        <div>
-          <p class="kpi-label">Stocks OK</p>
-          <p class="kpi-value">{{ kpis.nbStocksOk }}</p>
-        </div>
-      </div>
-
-      <div class="kpi-card kpi-teal">
-        <div class="kpi-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M5 12h14M12 5l7 7-7 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
-        <div>
-          <p class="kpi-label">Entrées ce mois</p>
-          <p class="kpi-value">{{ kpis.entreesDuMois }}</p>
-        </div>
-      </div>
-
-      <div class="kpi-card kpi-orange">
-        <div class="kpi-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M19 12H5M12 19l-7-7 7-7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
-        <div>
-          <p class="kpi-label">Sorties ce mois</p>
-          <p class="kpi-value">{{ kpis.sortiesDuMois }}</p>
-        </div>
-      </div>
-
-      <div class="kpi-card kpi-purple">
-        <div class="kpi-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M4 12h7M13 6l5 6-5 6M21 7v10" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
-        <div>
-          <p class="kpi-label">Transferts en transit</p>
-          <p class="kpi-value">{{ kpis.nbTransfertsEnCours }}</p>
-        </div>
-      </div>
-
-      <div class="kpi-card kpi-gold">
-        <div class="kpi-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4zM3 6h18M16 10a4 4 0 01-8 0" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
-        <div>
-          <p class="kpi-label">Commandes en attente</p>
-          <p class="kpi-value">{{ kpis.nbCommandesEnAttente }}</p>
-        </div>
-      </div>
-    </div>
-
-    <!-- Valeur totale du stock -->
-    <div v-if="!chargement" class="valeur-banner">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-4H9v-2h2V9h2v2h2v2h-2v4z" fill="currentColor" opacity=".7"/></svg>
-      <span>Valeur totale du stock :</span>
-      <strong>{{ formaterMontant(kpis.valeurTotaleStock) }}</strong>
-    </div>
-
-    <!-- Grille principale : graphiques + tableaux -->
-    <div v-if="!chargement" class="dashboard-grid">
-
-      <!-- Évolution mensuelle -->
-      <div class="card chart-card">
-        <h3 class="chart-title">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          Évolution des mouvements — 6 derniers mois
-        </h3>
-        <div class="bar-chart" v-if="kpis.evolutionMensuelle && kpis.evolutionMensuelle.length">
-          <div class="bar-chart-inner">
-            <div v-for="mois in kpis.evolutionMensuelle" :key="mois.mois" class="bar-group">
-              <div class="bars">
-                <div class="bar bar-entree" :style="{ height: barHeight(mois.entrees, maxMouvement) + 'px' }" :title="mois.entrees + ' entrées'">
-                  <span class="bar-val">{{ mois.entrees }}</span>
-                </div>
-                <div class="bar bar-sortie" :style="{ height: barHeight(mois.sorties, maxMouvement) + 'px' }" :title="mois.sorties + ' sorties'">
-                  <span class="bar-val">{{ mois.sorties }}</span>
-                </div>
-              </div>
-              <div class="bar-label">{{ mois.mois }}</div>
-            </div>
-          </div>
-          <div class="chart-legend">
-            <span class="legend-item"><span class="legend-dot" style="background:#2563eb;"></span>Entrées</span>
-            <span class="legend-item"><span class="legend-dot" style="background:#f97316;"></span>Sorties</span>
-          </div>
-        </div>
-        <p v-else class="empty-chart">Aucun mouvement enregistré.</p>
-      </div>
-
-      <!-- Répartition par entrepôt (donut SVG) -->
-      <div class="card chart-card">
-        <h3 class="chart-title">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2"/><path d="M12 2a10 10 0 0110 10" stroke="#2563eb" stroke-width="2.5"/></svg>
-          Répartition des stocks par entrepôt
-        </h3>
-        <div v-if="kpis.repartitionEntrepots && kpis.repartitionEntrepots.length" class="donut-wrapper">
-          <svg width="160" height="160" viewBox="0 0 160 160">
-            <circle cx="80" cy="80" r="60" fill="none" stroke="#e2e8f0" stroke-width="22"/>
-            <circle v-for="(seg, i) in donutSegments" :key="i"
-              cx="80" cy="80" r="60" fill="none"
-              :stroke="donutColors[i % donutColors.length]"
-              stroke-width="22"
-              :stroke-dasharray="seg.dash"
-              :stroke-dashoffset="seg.offset"
-              style="transition:stroke-dasharray .5s ease;"
-            />
+      <div class="actions">
+        <button class="btn btn-outline" @click="charger" :disabled="chargement">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true" :class="{ tourne: chargement }">
+            <path d="M20 11a8 8 0 10-2.3 6.300M20 4v7h-7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
           </svg>
-          <div class="donut-legend">
-            <div v-for="(e, i) in kpis.repartitionEntrepots" :key="i" class="donut-legend-item">
-              <span class="legend-dot" :style="{ background: donutColors[i % donutColors.length] }"></span>
-              <span>{{ e.nom }}</span>
-              <strong>{{ e.quantite }}</strong>
-            </div>
-          </div>
-        </div>
-        <p v-else class="empty-chart">Aucune donnée de stock.</p>
+          Actualiser
+        </button>
+        <template v-if="peutSaisir">
+          <router-link to="/bon-sorties" class="btn btn-outline">Bons de sortie</router-link>
+          <router-link to="/bon-receptions" class="btn btn-primary">Bons de réception</router-link>
+        </template>
       </div>
+    </header>
 
-      <!-- Top produits -->
-      <div class="card chart-card">
-        <h3 class="chart-title">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M18 20V10M12 20V4M6 20v-6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-          Top 5 produits les plus mouvementés
-        </h3>
-        <div v-if="kpis.topProduits && kpis.topProduits.length" class="top-produits">
-          <div v-for="(p, i) in kpis.topProduits" :key="i" class="top-row">
-            <div class="top-rank" :class="'rank-' + (i+1)">{{ i + 1 }}</div>
-            <div class="top-name">{{ p.nom }}</div>
-            <div class="top-bar-wrap">
-              <div class="top-bar" :style="{ width: ((p.mouvements / kpis.topProduits[0].mouvements) * 100) + '%', background: donutColors[i % donutColors.length] }"></div>
-            </div>
-            <div class="top-count">{{ p.mouvements }}</div>
-          </div>
-        </div>
-        <p v-else class="empty-chart">Aucun mouvement enregistré.</p>
-      </div>
-
-      <!-- Alertes actives -->
-      <div class="card chart-card">
-        <h3 class="chart-title" style="color:var(--danger)">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 01-3.46 0" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
-          Alertes stock actives
-        </h3>
-        <div v-if="kpis.alertesActives && kpis.alertesActives.length">
-          <div v-for="a in kpis.alertesActives.slice(0,6)" :key="a.stockId" class="alerte-row">
-            <div class="alerte-niveau" :class="a.niveau === 'CRITIQUE' ? 'niveau-critique' : 'niveau-faible'">
-              {{ a.niveau }}
-            </div>
-            <div class="alerte-info">
-              <p class="alerte-produit">{{ a.produitNom }}</p>
-              <p class="alerte-detail">{{ a.entrepotNom }} — dispo : <strong>{{ a.quantiteDisponible }}</strong> / min : {{ a.stockMin }}</p>
-            </div>
-            <div class="alerte-barre">
-              <div class="alerte-barre-fill"
-                :style="{ width: Math.min(100, (a.quantiteDisponible / Math.max(1, a.stockMin)) * 100) + '%',
-                          background: a.niveau === 'CRITIQUE' ? 'var(--danger)' : 'var(--warning)' }">
-              </div>
-            </div>
-          </div>
-          <router-link to="/alertes" class="voir-plus">Voir toutes les alertes →</router-link>
-        </div>
-        <div v-else class="no-alertes">
-          <svg width="40" height="40" viewBox="0 0 24 24" fill="none" style="opacity:.25;display:block;margin:0 auto 8px;"><path d="M20 6L9 17l-5-5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-          <p>Tous les stocks sont OK</p>
-        </div>
-      </div>
+    <div v-if="erreur" class="erreur" role="alert">
+      {{ erreur }} <button type="button" @click="charger">Réessayer</button>
     </div>
 
+    <div v-if="!kpis && chargement" class="grille" aria-label="Chargement">
+      <div class="squelette large"></div><div class="squelette"></div>
+      <div class="squelette large haut"></div><div class="squelette haut"></div>
+    </div>
+
+    <div v-if="kpis" class="grille">
+
+      <!-- Valeur du stock -->
+      <section class="valeur large">
+        <SceneEntrepot class="valeur-scene" />
+        <div class="valeur-contenu">
+          <p class="valeur-libelle">Valeur totale du stock</p>
+          <p class="valeur-montant">{{ montant(kpis.valeurTotaleStock) }}</p>
+          <p class="valeur-note">Au prix d'achat des produits</p>
+          <dl class="valeur-details">
+            <div><dt>Unités en stock</dt><dd>{{ nombre(totalUnites) }}</dd></div>
+            <div><dt>Produits</dt><dd>{{ nombre(kpis.nbProduits) }}</dd></div>
+            <div><dt>Entrepôts actifs</dt><dd>{{ nombre(kpis.nbEntrepots) }}</dd></div>
+          </dl>
+        </div>
+      </section>
+
+      <!-- À traiter -->
+      <section class="card bloc">
+        <h2 class="titre">À traiter</h2>
+        <ul class="taches">
+          <li v-for="t in taches" :key="t.libelle">
+            <component :is="t.lien ? 'router-link' : 'div'" :to="t.lien" class="tache">
+              <span class="tache-nombre" :class="t.nombre ? t.ton : 'calme'">{{ nombre(t.nombre) }}</span>
+              <span class="tache-texte"><strong>{{ t.libelle }}</strong><small>{{ t.nombre ? t.detail : t.vide }}</small></span>
+              <svg v-if="t.lien" width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </component>
+          </li>
+        </ul>
+      </section>
+
+      <!-- Produits à réapprovisionner -->
+      <section v-if="alertes.length" class="card bloc entier">
+        <div class="titre-ligne">
+          <h2 class="titre">Produits à réapprovisionner</h2>
+          <router-link to="/alertes" class="lien">Voir les alertes ({{ alertes.length }})</router-link>
+        </div>
+        <ul class="alertes">
+          <li v-for="a in alertes.slice(0, 6)" :key="a.stockId">
+            <div class="alerte-haut">
+              <span class="alerte-nom" :title="a.produitNom">{{ a.produitNom }}</span>
+              <span class="badge" :class="a.niveau === 'CRITIQUE' ? 'badge-critique' : 'badge-faible'">{{ a.niveau === 'CRITIQUE' ? 'Critique' : 'Faible' }}</span>
+            </div>
+            <div class="jauge" :class="a.niveau === 'CRITIQUE' ? 'jauge-critique' : 'jauge-faible'">
+              <span :style="{ width: Math.min(100, a.quantiteDisponible / Math.max(1, a.stockMin) * 100) + '%' }"></span>
+            </div>
+            <p class="alerte-detail"><strong>{{ nombre(a.quantiteDisponible) }}</strong> sur {{ nombre(a.stockMin) }} minimum · {{ a.entrepotNom }}</p>
+          </li>
+        </ul>
+      </section>
+
+      <!-- Entrées et sorties -->
+      <section class="card bloc large">
+        <div class="titre-ligne">
+          <div>
+            <h2 class="titre">Entrées et sorties</h2>
+            <p class="sous-titre">Nombre de mouvements par mois, sur 6 mois</p>
+          </div>
+          <button v-if="aDesMouvements" type="button" class="lien" @click="vueTableau = !vueTableau">
+            {{ vueTableau ? 'Voir le graphique' : 'Voir en tableau' }}
+          </button>
+        </div>
+
+        <template v-if="aDesMouvements">
+          <div class="series">
+            <div v-for="s in series" :key="s.cle">
+              <span class="serie-nom"><i :class="s.cle"></i>{{ s.nom }} ce mois-ci</span>
+              <span class="serie-valeur">{{ nombre(s.actuel) }}</span>
+              <span class="serie-ecart">{{ s.ecart }}</span>
+            </div>
+          </div>
+
+          <table v-if="vueTableau" class="tableau">
+            <thead><tr><th>Mois</th><th class="droite">Entrées</th><th class="droite">Sorties</th></tr></thead>
+            <tbody>
+              <tr v-for="m in kpis.evolutionMensuelle" :key="m.mois">
+                <td>{{ m.mois }}</td><td class="droite">{{ nombre(m.entrees) }}</td><td class="droite">{{ nombre(m.sorties) }}</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div v-else class="graphe">
+            <div class="graphe-zone">
+              <div v-for="g in graduations" :key="g" class="graduation" :style="{ bottom: g / echelle * 100 + '%' }"><span>{{ nombre(g) }}</span></div>
+              <div v-for="m in kpis.evolutionMensuelle" :key="m.mois" class="mois" tabindex="0"
+                   :aria-label="`${m.mois} : ${m.entrees} entrées, ${m.sorties} sorties`">
+                <i class="entrees" :style="{ height: m.entrees / echelle * 100 + '%' }"></i>
+                <i class="sorties" :style="{ height: m.sorties / echelle * 100 + '%' }"></i>
+                <div class="bulle">
+                  <strong>{{ m.mois }}</strong>
+                  <span><i class="entrees"></i>Entrées<b>{{ nombre(m.entrees) }}</b></span>
+                  <span><i class="sorties"></i>Sorties<b>{{ nombre(m.sorties) }}</b></span>
+                </div>
+              </div>
+            </div>
+            <div class="graphe-mois"><span v-for="m in kpis.evolutionMensuelle" :key="m.mois">{{ m.mois.split(' ')[0] }}</span></div>
+          </div>
+        </template>
+
+        <div v-else class="vide">
+          <strong>Aucun mouvement sur les 6 derniers mois</strong>
+          <p>Le graphique apparaîtra dès qu'un bon de réception sera validé.</p>
+          <router-link v-if="peutSaisir" to="/bon-receptions" class="btn btn-outline">Créer un bon de réception</router-link>
+        </div>
+      </section>
+
+      <!-- Répartition -->
+      <section class="card bloc">
+        <h2 class="titre">Stock par entrepôt</h2>
+        <p class="sous-titre">Unités disponibles</p>
+        <ul v-if="totalUnites" class="barres">
+          <li v-for="e in entrepots" :key="e.nom">
+            <span class="barre-nom" :title="e.nom">{{ e.nom }}</span><span class="barre-valeur">{{ nombre(e.quantite) }}</span>
+            <div class="barre"><span :style="{ width: e.quantite / entrepots[0].quantite * 100 + '%' }"></span></div>
+          </li>
+        </ul>
+        <div v-else class="vide"><p>Vos entrepôts sont vides pour l'instant.</p></div>
+      </section>
+
+      <!-- Derniers mouvements -->
+      <section class="card bloc large">
+        <div class="titre-ligne">
+          <h2 class="titre">Derniers mouvements</h2>
+          <router-link v-if="mouvements.length" to="/mouvements-stock" class="lien">Tout voir</router-link>
+        </div>
+        <ul v-if="mouvements.length" class="journal">
+          <li v-for="m in mouvements" :key="m.id">
+            <span class="sens" :class="sens(m.type).classe" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path :d="sens(m.type).icone" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </span>
+            <span class="journal-texte"><strong>{{ m.produitNom }}</strong><small>{{ sens(m.type).nom }} · {{ m.entrepotNom }}</small></span>
+            <span class="journal-quantite">{{ sens(m.type).signe }}{{ nombre(Math.abs(m.quantite)) }}</span>
+            <time :datetime="m.date">{{ dateCourte(m.date) }}</time>
+          </li>
+        </ul>
+        <div v-else class="vide"><p>{{ erreurMouvements ? 'Les mouvements n\'ont pas pu être chargés.' : 'Les réceptions, sorties et transferts validés s\'afficheront ici.' }}</p></div>
+      </section>
+
+      <!-- Produits les plus actifs -->
+      <section class="card bloc">
+        <h2 class="titre">Produits les plus actifs</h2>
+        <p class="sous-titre">Nombre de mouvements, depuis le début</p>
+        <ul v-if="kpis.topProduits?.length" class="barres">
+          <li v-for="(p, n) in kpis.topProduits" :key="n">
+            <span class="barre-nom" :title="p.nom">{{ p.nom }}</span><span class="barre-valeur">{{ nombre(p.mouvements) }}</span>
+            <div class="barre"><span :style="{ width: p.mouvements / kpis.topProduits[0].mouvements * 100 + '%' }"></span></div>
+          </li>
+        </ul>
+        <div v-else class="vide"><p>Aucun mouvement enregistré.</p></div>
+      </section>
+    </div>
   </div>
 </template>
 
 <script>
-import { dashboardApi } from '../services/api.js'
+import { dashboardApi, mouvementStockApi } from '../services/api.js'
+import { authStore } from '../services/authStore.js'
+import SceneEntrepot from '../components/SceneEntrepot.vue'
+
+const SENS = {
+  ENTREE: { nom: 'Entrée', signe: '+', classe: 'sens-entree', icone: 'M12 4v14M6 12l6 6 6-6' },
+  SORTIE: { nom: 'Sortie', signe: '−', classe: 'sens-sortie', icone: 'M12 20V6M6 12l6-6 6 6' }
+}
 
 export default {
   name: 'TableauDeBord',
+  components: { SceneEntrepot },
   data() {
-    return {
-      chargement: true,
-      kpis: {
-        nbEntrepots: 0, nbProduits: 0, nbStocksCritiques: 0, nbStocksOk: 0,
-        entreesDuMois: 0, sortiesDuMois: 0, nbTransfertsEnCours: 0, nbCommandesEnAttente: 0,
-        valeurTotaleStock: 0, topProduits: [], evolutionMensuelle: [],
-        repartitionEntrepots: [], alertesActives: []
-      },
-      donutColors: ['#2563eb', '#16a34a', '#f97316', '#8b5cf6', '#ec4899', '#06b6d4']
-    }
+    return { auth: authStore, chargement: true, erreur: '', erreurMouvements: false, vueTableau: false, kpis: null, mouvements: [] }
   },
   computed: {
     dateActuelle() {
-      return new Date().toLocaleDateString('fr-FR', {
-        weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'
+      return new Date().toLocaleDateString('fr-FR', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })
+    },
+    peutSaisir() { return authStore.aUnRole('ADMIN', 'GESTIONNAIRE', 'MAGASINIER') },
+    alertes() { return this.kpis.alertesActives || [] },
+    entrepots() { return [...(this.kpis.repartitionEntrepots || [])].sort((a, b) => b.quantite - a.quantite) },
+    totalUnites() { return this.entrepots.reduce((s, e) => s + e.quantite, 0) },
+    taches() {
+      const k = this.kpis
+      return [
+        { libelle: 'Stocks sous le minimum', nombre: k.nbStocksCritiques, ton: 'danger', detail: 'À réapprovisionner', vide: 'Aucune rupture en vue', lien: '/alertes' },
+        { libelle: 'Transferts en transit', nombre: k.nbTransfertsEnCours, ton: 'info', detail: 'Réception à confirmer', vide: 'Aucun transfert en route', lien: this.peutSaisir ? '/transferts' : null },
+        { libelle: 'Commandes en attente', nombre: k.nbCommandesEnAttente, ton: 'attente', detail: 'Livraison fournisseur attendue', vide: 'Aucune commande en cours', lien: authStore.aUnRole('ADMIN', 'GESTIONNAIRE') ? '/commandes-fournisseurs' : null }
+      ]
+    },
+    aDesMouvements() { return (this.kpis.evolutionMensuelle || []).some(m => m.entrees || m.sorties) },
+    series() {
+      const [avant, actuel] = this.kpis.evolutionMensuelle.slice(-2)
+      return [['entrees', 'Entrées'], ['sorties', 'Sorties']].map(([cle, nom]) => {
+        const d = actuel[cle] - avant[cle]
+        const mois = avant.mois.split(' ')[0]
+        return { cle, nom, actuel: actuel[cle], ecart: d ? `${d > 0 ? '+' : '−'}${this.nombre(Math.abs(d))} par rapport à ${mois}` : `Comme en ${mois}` }
       })
     },
-    maxMouvement() {
-      if (!this.kpis.evolutionMensuelle?.length) return 1
-      return Math.max(1, ...this.kpis.evolutionMensuelle.flatMap(m => [m.entrees, m.sorties]))
+    // Graduations rondes : 1, 2 ou 5 × 10ⁿ
+    pas() {
+      const max = Math.max(1, ...this.kpis.evolutionMensuelle.flatMap(m => [m.entrees, m.sorties]))
+      const brut = max / 4, dix = 10 ** Math.floor(Math.log10(brut))
+      return Math.max(1, [1, 2, 5, 10].find(n => n * dix >= brut) * dix)
     },
-    donutSegments() {
-      const data = this.kpis.repartitionEntrepots || []
-      const total = data.reduce((s, e) => s + (e.quantite || 0), 0) || 1
-      const circonference = 2 * Math.PI * 60
-      let offset = 0
-      return data.map(e => {
-        const pct = (e.quantite || 0) / total
-        const dash = `${pct * circonference} ${(1 - pct) * circonference}`
-        const seg = { dash, offset: -offset * circonference - circonference / 4 }
-        offset += pct
-        return seg
-      })
-    }
+    echelle() {
+      const max = Math.max(1, ...this.kpis.evolutionMensuelle.flatMap(m => [m.entrees, m.sorties]))
+      return Math.ceil(max / this.pas) * this.pas
+    },
+    graduations() { return Array.from({ length: Math.round(this.echelle / this.pas) + 1 }, (_, n) => n * this.pas) }
   },
-  async mounted() {
-    await this.charger()
-  },
+  mounted() { this.charger() },
   methods: {
     async charger() {
       this.chargement = true
-      try {
-        const res = await dashboardApi.kpis()
-        this.kpis = res.data
-      } catch (e) {
-        console.error('Dashboard load error:', e)
-      } finally {
-        this.chargement = false
-      }
+      this.erreur = ''
+      const [kpis, mouvements] = await Promise.allSettled([dashboardApi.kpis(), mouvementStockApi.findAll()])
+      if (kpis.status === 'fulfilled') this.kpis = kpis.value.data
+      else this.erreur = 'Le tableau de bord n\'a pas pu être chargé.'
+      this.erreurMouvements = mouvements.status !== 'fulfilled'
+      if (!this.erreurMouvements) this.mouvements = mouvements.value.data.slice(0, 6)
+      this.chargement = false
     },
-    barHeight(val, max) {
-      return Math.max(4, Math.round((val / max) * 120))
+    sens(type) {
+      return SENS[type] || { nom: 'Transfert', signe: '', classe: 'sens-autre', icone: 'M4 8h15M15 4l4 4-4 4M20 16H5M9 12l-4 4 4 4' }
     },
-    formaterMontant(v) {
-      return new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR' }).format(v || 0)
+    nombre(v) { return new Intl.NumberFormat('fr-FR').format(v || 0) },
+    montant(v) {
+      return new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR', maximumFractionDigits: v >= 10000 ? 0 : 2 }).format(v || 0)
+    },
+    dateCourte(d) {
+      return new Date(d).toLocaleString('fr-FR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
     }
   }
 }
 </script>
 
 <style scoped>
-.dashboard { padding-bottom: 32px; }
+.dashboard { --entrees: #2563eb; --sorties: #ea580c; max-width: 1480px; margin: 0 auto; }
+ul { list-style: none; padding: 0; margin: 0; }
 
-/* Skeleton */
-.skeleton-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 16px; margin-bottom: 24px; }
-.skeleton-card { height: 100px; background: linear-gradient(90deg, #f1f5f9 25%, #e2e8f0 50%, #f1f5f9 75%); background-size: 200% 100%; animation: shimmer 1.5s infinite; border-radius: var(--radius); }
-@keyframes shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+.entete { display: flex; align-items: flex-end; justify-content: space-between; flex-wrap: wrap; gap: 16px; margin-bottom: 24px; }
+.entete .page-title { font-size: 1.7rem; letter-spacing: -.025em; line-height: 1.2; }
+.entete .page-subtitle { font-size: .93rem; }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.actions .btn { padding: 11px 16px; text-decoration: none; }
+.tourne { animation: tourne .8s linear infinite; }
+@keyframes tourne { to { transform: rotate(360deg); } }
 
-/* KPI Grid */
-.kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 20px; }
+.erreur { padding: 12px 16px; margin-bottom: 20px; border-radius: var(--radius); background: var(--danger-bg); color: #b91c1c; font-size: .9rem; }
+.erreur button { margin-left: 8px; background: none; border: none; font-weight: 700; color: inherit; text-decoration: underline; cursor: pointer; }
 
-.kpi-card {
-  border-radius: var(--radius);
-  padding: 20px 22px;
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  box-shadow: var(--shadow);
-  transition: transform .15s, box-shadow .15s;
-  cursor: default;
-}
-.kpi-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
+.grille { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+.large { grid-column: span 2; }
+.entier { grid-column: 1 / -1; }
+.bloc { padding: 24px; border-radius: var(--radius-lg); box-shadow: none; display: flex; flex-direction: column; }
+.titre { font-size: 1.05rem; font-weight: 700; letter-spacing: -.01em; color: var(--gray-900); }
+.sous-titre { font-size: .85rem; color: var(--gray-500); margin-top: 2px; }
+.titre-ligne { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
+.lien { flex-shrink: 0; padding: 2px 0; background: none; border: none; font-size: .87rem; font-weight: 600; color: var(--blue-dark); text-decoration: none; cursor: pointer; }
+.lien:hover { text-decoration: underline; }
+.squelette { min-height: 260px; border-radius: var(--radius-lg); background: var(--gray-200); animation: pouls 1.2s ease-in-out infinite alternate; }
+.squelette.haut { min-height: 340px; }
+@keyframes pouls { to { opacity: .5; } }
 
-.kpi-icon {
-  width: 48px; height: 48px;
-  border-radius: 12px;
-  display: flex; align-items: center; justify-content: center;
-  flex-shrink: 0;
-  background: rgba(255,255,255,.25);
-}
-.kpi-label { font-size: .72rem; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; opacity: .8; margin-bottom: 3px; }
-.kpi-value { font-size: 1.9rem; font-weight: 800; line-height: 1; }
-.kpi-sub   { font-size: .72rem; margin-top: 3px; opacity: .85; font-weight: 600; }
+/* Valeur du stock */
+.valeur { position: relative; overflow: hidden; min-height: 290px; border-radius: var(--radius-lg); color: #fff; background: linear-gradient(120deg, #1e3a5f 0%, #14305a 50%, #0d1f3d 100%); }
+.valeur-scene { position: absolute; right: -9%; top: 2%; width: 62%; }
+.valeur-contenu { position: relative; height: 100%; padding: 28px 30px; display: flex; flex-direction: column; }
+.valeur-libelle { font-size: 1rem; font-weight: 600; color: #d5e2f5; }
+.valeur-montant { font-size: clamp(2.5rem, 4.2vw, 3.9rem); font-weight: 700; letter-spacing: -.04em; line-height: 1.12; margin-top: 6px; }
+.valeur-note { font-size: .87rem; color: #b4c8e6; margin-top: 4px; }
+.valeur-details { display: flex; flex-wrap: wrap; gap: 16px 36px; margin: auto 0 0; padding-top: 24px; }
+.valeur-details dt { font-size: .85rem; color: #b4c8e6; }
+.valeur-details dd { margin: 0; font-size: 1.45rem; font-weight: 700; letter-spacing: -.02em; }
 
-.kpi-navy   { background: var(--navy);   color: #fff; }
-.kpi-blue   { background: #2563eb;       color: #fff; }
-.kpi-danger { background: var(--danger); color: #fff; }
-.kpi-success{ background: var(--success);color: #fff; }
-.kpi-teal   { background: #0891b2;       color: #fff; }
-.kpi-orange { background: #ea580c;       color: #fff; }
-.kpi-purple { background: #7c3aed;       color: #fff; }
-.kpi-gold   { background: #d97706;       color: #fff; }
-
-/* Valeur totale */
-.valeur-banner {
-  display: flex; align-items: center; gap: 10px;
-  background: linear-gradient(135deg, #1e3a5f, #2563eb);
-  color: #fff;
-  border-radius: var(--radius);
-  padding: 14px 24px;
-  margin-bottom: 20px;
-  font-size: .95rem;
-}
-.valeur-banner strong { font-size: 1.25rem; font-weight: 800; margin-left: 4px; }
-
-/* Dashboard grid */
-.dashboard-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
-
-/* Graphiques */
-.chart-card { padding: 20px 24px; }
-.chart-title {
-  display: flex; align-items: center; gap: 8px;
-  font-size: .9rem; font-weight: 700; color: var(--gray-800);
-  margin-bottom: 20px;
-}
-
-/* Bar chart */
-.bar-chart { overflow-x: auto; }
-.bar-chart-inner {
-  display: flex; align-items: flex-end; gap: 16px;
-  height: 150px; padding-bottom: 28px; min-width: 300px;
-}
-.bar-group { display: flex; flex-direction: column; align-items: center; flex: 1; }
-.bars { display: flex; align-items: flex-end; gap: 4px; height: 120px; }
-.bar {
-  width: 22px; border-radius: 4px 4px 0 0;
-  display: flex; align-items: flex-start; justify-content: center;
-  transition: height .4s cubic-bezier(.34,1.56,.64,1);
-  position: relative;
-}
-.bar-entree { background: #2563eb; }
-.bar-sortie { background: #f97316; }
-.bar-val {
-  font-size: .6rem; font-weight: 700; color: #fff;
-  position: absolute; top: 3px; white-space: nowrap;
-}
-.bar-label { font-size: .7rem; color: var(--gray-500); margin-top: 6px; text-align: center; white-space: nowrap; }
-.chart-legend { display: flex; gap: 16px; margin-top: 8px; }
-.legend-item { display: flex; align-items: center; gap: 5px; font-size: .78rem; color: var(--gray-600); }
-.legend-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
-.empty-chart { text-align: center; padding: 40px; color: var(--gray-400); font-size: .85rem; }
-
-/* Donut */
-.donut-wrapper { display: flex; align-items: center; gap: 24px; flex-wrap: wrap; }
-.donut-legend { flex: 1; min-width: 140px; }
-.donut-legend-item { display: flex; align-items: center; gap: 8px; padding: 5px 0; font-size: .84rem; color: var(--gray-700); border-bottom: 1px solid var(--gray-100); }
-.donut-legend-item:last-child { border-bottom: none; }
-.donut-legend-item span:nth-child(2) { flex: 1; }
-.donut-legend-item strong { color: var(--navy); font-weight: 700; }
-
-/* Top produits */
-.top-produits { display: flex; flex-direction: column; gap: 10px; }
-.top-row { display: flex; align-items: center; gap: 10px; }
-.top-rank {
-  width: 24px; height: 24px; border-radius: 50%;
-  display: flex; align-items: center; justify-content: center;
-  font-size: .72rem; font-weight: 800; flex-shrink: 0; color: #fff;
-}
-.rank-1 { background: #f59e0b; }
-.rank-2 { background: #94a3b8; }
-.rank-3 { background: #b45309; }
-.rank-4, .rank-5 { background: var(--gray-400); }
-.top-name { font-size: .84rem; color: var(--gray-700); width: 130px; flex-shrink: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.top-bar-wrap { flex: 1; height: 8px; background: var(--gray-100); border-radius: 999px; overflow: hidden; }
-.top-bar { height: 100%; border-radius: 999px; transition: width .5s ease; }
-.top-count { font-size: .84rem; font-weight: 700; color: var(--navy); width: 32px; text-align: right; flex-shrink: 0; }
+/* À traiter */
+.taches { flex: 1; display: flex; flex-direction: column; justify-content: space-around; margin-top: 10px; }
+.taches li + li { border-top: 1px solid var(--gray-100); }
+.tache { display: flex; align-items: center; gap: 14px; padding: 13px 8px; margin: 0 -8px; border-radius: var(--radius); color: var(--gray-900); text-decoration: none; }
+a.tache:hover { background: var(--gray-50); }
+.tache > svg { color: var(--gray-400); flex-shrink: 0; }
+.tache-nombre { min-width: 46px; height: 46px; padding: 0 8px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.25rem; font-weight: 700; flex-shrink: 0; }
+.tache-nombre.danger { background: var(--danger-bg); color: #b91c1c; }
+.tache-nombre.info { background: var(--info-bg); color: var(--blue-dark); }
+.tache-nombre.attente { background: var(--warning-bg); color: #92500a; }
+.tache-nombre.calme { background: var(--gray-100); color: var(--gray-500); }
+.tache-texte { flex: 1; min-width: 0; }
+.tache-texte strong { display: block; font-size: .95rem; font-weight: 600; }
+.tache-texte small { font-size: .84rem; color: var(--gray-500); }
 
 /* Alertes */
-.alerte-row { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--gray-100); }
-.alerte-row:last-of-type { border-bottom: none; }
-.alerte-niveau {
-  font-size: .65rem; font-weight: 700; padding: 3px 8px;
-  border-radius: 999px; flex-shrink: 0; text-transform: uppercase; letter-spacing: .04em;
-}
-.niveau-critique { background: var(--danger-bg); color: var(--danger); }
-.niveau-faible   { background: var(--warning-bg); color: var(--warning); }
-.alerte-info { flex: 1; min-width: 0; }
-.alerte-produit { font-size: .84rem; font-weight: 600; color: var(--gray-800); margin-bottom: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.alerte-detail  { font-size: .75rem; color: var(--gray-500); }
-.alerte-barre   { width: 60px; height: 5px; background: var(--gray-200); border-radius: 999px; overflow: hidden; flex-shrink: 0; }
-.alerte-barre-fill { height: 100%; border-radius: 999px; transition: width .4s; }
-.voir-plus { display: block; text-align: center; margin-top: 12px; font-size: .82rem; color: var(--blue); text-decoration: none; font-weight: 600; }
-.voir-plus:hover { text-decoration: underline; }
-.no-alertes { text-align: center; padding: 30px 20px; color: var(--gray-400); font-size: .85rem; }
+.alertes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px 36px; margin-top: 18px; }
+.alerte-haut { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.alerte-nom { font-size: .93rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.badge-critique { background: var(--danger-bg); color: #b91c1c; }
+.badge-faible { background: var(--warning-bg); color: #92500a; }
+.jauge { height: 8px; border-radius: 99px; overflow: hidden; margin: 10px 0 7px; }
+.jauge span { display: block; height: 100%; border-radius: 99px; }
+.jauge-critique { background: #fbd5d5; } .jauge-critique span { background: var(--danger); }
+.jauge-faible { background: #fbe6bd; } .jauge-faible span { background: var(--warning); }
+.alerte-detail { font-size: .85rem; color: var(--gray-500); }
+.alerte-detail strong { color: var(--gray-900); }
 
-/* Responsive */
-@media (max-width: 1200px) {
-  .kpi-grid { grid-template-columns: repeat(4, 1fr); }
-  .dashboard-grid { grid-template-columns: minmax(0, 1fr); }
+/* Graphique */
+.series { display: flex; flex-wrap: wrap; gap: 14px 44px; margin: 20px 0 26px; }
+.series > div { display: grid; }
+.serie-nom { display: flex; align-items: center; gap: 8px; font-size: .87rem; color: var(--gray-700); }
+.serie-nom i, .bulle span i { width: 10px; height: 10px; border-radius: 3px; }
+.serie-valeur { font-size: 1.8rem; font-weight: 700; letter-spacing: -.03em; line-height: 1.25; }
+.serie-ecart { font-size: .84rem; color: var(--gray-500); }
+i.entrees { background: var(--entrees); }
+i.sorties { background: var(--sorties); }
+.graphe { margin-top: auto; padding-left: 38px; }
+.graphe-zone { position: relative; height: 210px; display: flex; }
+.graduation { position: absolute; left: 0; right: 0; border-top: 1px solid var(--gray-200); }
+.graduation span { position: absolute; right: 100%; top: -.7em; padding-right: 10px; font-size: .8rem; line-height: 1.4; color: var(--gray-500); font-variant-numeric: tabular-nums; }
+.mois { position: relative; flex: 1; display: flex; align-items: flex-end; justify-content: center; gap: 2px; border-radius: 6px 6px 0 0; outline: none; }
+.mois:hover, .mois:focus-visible { background: rgba(30, 58, 95, .06); }
+.mois > i { width: 32%; max-width: 24px; border-radius: 4px 4px 0 0; transition: height .4s ease-out; }
+.graphe-mois { display: flex; padding-top: 9px; }
+.graphe-mois span { flex: 1; text-align: center; font-size: .84rem; color: var(--gray-500); }
+.bulle { position: absolute; z-index: 5; bottom: 100%; left: 50%; transform: translate(-50%, 34px); width: 148px; padding: 10px 12px; border-radius: var(--radius); background: var(--gray-900); color: #fff; font-size: .84rem; opacity: 0; pointer-events: none; transition: opacity .12s; }
+.mois:hover .bulle, .mois:focus-visible .bulle { opacity: 1; }
+.mois:last-child .bulle { left: auto; right: 0; transform: translateY(34px); }
+.bulle span { display: flex; align-items: center; gap: 7px; margin-top: 5px; color: #dbe4f0; }
+.bulle b { margin-left: auto; color: #fff; }
+.tableau .droite { text-align: right; font-variant-numeric: tabular-nums; }
+
+/* Barres horizontales */
+.barres { display: grid; gap: 18px; margin-top: 22px; }
+.barres li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 7px 12px; font-size: .92rem; }
+.barre-nom { color: var(--gray-700); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.barre-valeur { font-weight: 700; font-variant-numeric: tabular-nums; }
+.barre { grid-column: 1 / -1; height: 10px; }
+.barre span { display: block; height: 100%; min-width: 2px; border-radius: 0 4px 4px 0; background: var(--navy); }
+
+/* Journal */
+.journal { margin-top: 12px; }
+.journal li { display: flex; align-items: center; gap: 14px; padding: 11px 0; }
+.journal li + li { border-top: 1px solid var(--gray-100); }
+.sens { width: 36px; height: 36px; border-radius: 10px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.sens-entree { background: #e3edff; color: var(--blue-dark); }
+.sens-sortie { background: #ffeadd; color: #b8420a; }
+.sens-autre { background: var(--gray-100); color: var(--gray-700); }
+.journal-texte { flex: 1; min-width: 0; }
+.journal-texte strong { display: block; font-size: .93rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.journal-texte small { font-size: .84rem; color: var(--gray-500); }
+.journal-quantite { font-weight: 700; font-variant-numeric: tabular-nums; }
+.journal time { width: 116px; text-align: right; font-size: .84rem; color: var(--gray-500); }
+
+.vide { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 32px 16px; text-align: center; font-size: .9rem; color: var(--gray-500); }
+.vide strong { font-size: .98rem; color: var(--gray-900); }
+.vide .btn { margin-top: 12px; text-decoration: none; padding: 11px 16px; }
+
+@media (max-width: 1150px) {
+  .grille { grid-template-columns: minmax(0, 1fr); }
+  .large, .entier { grid-column: auto; }
+  .alertes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
-@media (max-width: 900px) {
-  .kpi-grid { grid-template-columns: repeat(2, 1fr); }
-  .skeleton-grid { grid-template-columns: repeat(2, 1fr); }
+@media (max-width: 640px) {
+  .grille { gap: 14px; }
+  .bloc { padding: 18px; }
+  .actions .btn { flex: 1 1 auto; justify-content: center; }
+  .valeur-contenu { padding: 22px 20px; }
+  .valeur-scene { width: 95%; right: -34%; top: 34%; opacity: .4; }
+  .valeur-details { gap: 14px 26px; }
+  .alertes { grid-template-columns: minmax(0, 1fr); }
+  .journal time { width: auto; max-width: 62px; }
 }
-@media (max-width: 480px) {
-  .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-  .kpi-card { padding: 14px; gap: 10px; }
-  .kpi-icon { width: 36px; height: 36px; }
-  .kpi-value { font-size: 1.5rem; }
-  .valeur-banner { padding: 14px 16px; flex-wrap: wrap; }
-}
+@media (prefers-reduced-motion: reduce) { .tourne, .squelette { animation: none; } .mois > i { transition: none; } }
 </style>

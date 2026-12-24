@@ -233,10 +233,10 @@ export default {
   width: 100%; height: 48px; margin-top: 6px;
   display: flex; align-items: center; justify-content: center; gap: 10px;
   font-size: 1rem; font-weight: 600; color: #fff;
-  background: #1d4ed8; border: none; border-radius: var(--radius);
+  background: var(--navy); border: none; border-radius: var(--radius);
   cursor: pointer; transition: background .15s;
 }
-.submit:hover:not(:disabled) { background: #1e40af; }
+.submit:hover:not(:disabled) { background: var(--navy-light); }
 .submit:disabled { opacity: .75; cursor: progress; }
 .submit:focus-visible, .eye-btn:focus-visible, .auth-switch button:focus-visible { outline: 3px solid rgba(37,99,235,.45); outline-offset: 2px; }
 .spinner { width: 17px; height: 17px; border: 2px solid rgba(255,255,255,.35); border-top-color: #fff; border-radius: 50%; animation: tourne .7s linear infinite; }
