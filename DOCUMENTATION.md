@@ -736,7 +736,10 @@ mvn clean package -DskipTests
 java -jar target/backend-0.0.1-SNAPSHOT.jar
 ```
 
-Console H2 accessible sur : `http://localhost:8080/h2-console`
+**Base de données locale** : copier `backend/.env.example` en `backend/.env`, puis choisir PostgreSQL ou MySQL.
+Sans fichier `.env`, l'application utilise une base H2 en mémoire, vidée à chaque arrêt.
+
+Console H2 (sans `.env` uniquement) accessible sur : `http://localhost:8080/h2-console`
 - JDBC URL : `jdbc:h2:mem:stockdb`
 - Username : `sa` / Password : *(vide)*
 

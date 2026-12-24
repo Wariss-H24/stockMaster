@@ -1,8 +1,8 @@
 import axios from 'axios'
 import { authStore } from './authStore'
 
-// En dev : baseURL = '/api' (proxy Vite vers localhost:8080)
-// En prod : baseURL = 'https://stockmaster-backend.onrender.com/api'
+// URL du backend : VITE_API_URL dans .env.development (local) et .env.production (en ligne)
+// Si elle est vide : '/api', redirigé par le proxy Vite vers localhost:8080
 const baseURL = import.meta.env.VITE_API_URL
   ? `${import.meta.env.VITE_API_URL}/api`
   : '/api'
