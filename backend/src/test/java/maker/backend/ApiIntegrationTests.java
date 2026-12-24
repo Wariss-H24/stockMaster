@@ -4,6 +4,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import maker.backend.entity.Fournisseur;
 import maker.backend.repository.*;
+import maker.backend.service.StockService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -15,6 +16,7 @@ import java.util.Map;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /** Tests de bout en bout : vrai serveur HTTP, vraie chaîne de sécurité, base H2 dédiée. */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
@@ -26,6 +28,7 @@ class ApiIntegrationTests {
     @Autowired EntrepotRepository entrepots;
     @Autowired ZoneFrRepository zones;
     @Autowired FournisseurRepository fournisseurs;
+    @Autowired StockService stocks;
     @Autowired UtilisateurRepository utilisateurs;
 
     @Test
@@ -76,6 +79,19 @@ class ApiIntegrationTests {
         assertThat(appel(HttpMethod.POST, "/api/bon-sorties/" + bon + "/valider", admin(), null)
                 .getStatusCode().value()).isEqualTo(200);
         assertThat(stock(produit).get("quantiteDisponible").asInt()).isEqualTo(6);
+    }
+
+    @Test
+    void seuils_enregistres_etMaximumInferieurAuMinimumRefuse() throws Exception {
+        long produit = creerProduit(nouvelleReference());
+        receptionner(produit, entrepot("ENT-Paris"), 10);
+        long id = stock(produit).get("id").asLong();
+
+        stocks.majSeuils(id, 5, 50);
+        assertThat(stock(produit).get("stockMin").asInt()).isEqualTo(5);
+        assertThat(stock(produit).get("stockMax").asInt()).isEqualTo(50);
+        assertThatThrownBy(() -> stocks.majSeuils(id, 5, 2)).isInstanceOf(IllegalArgumentException.class);
+        assertThat(stock(produit).get("stockMax").asInt()).isEqualTo(50);
     }
 
     @Test

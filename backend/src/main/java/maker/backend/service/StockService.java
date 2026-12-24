@@ -110,6 +110,10 @@ public class StockService {
 
     /** Met à jour les seuils stockMin / stockMax d'un stock. */
     public StockDTO majSeuils(Long id, int stockMin, int stockMax) {
+        // stockMax = 0 signifie « pas de maximum »
+        if (stockMax > 0 && stockMax < stockMin) {
+            throw new IllegalArgumentException("Le stock maximum doit être supérieur ou égal au stock minimum.");
+        }
         Stock stock = repo.findById(id)
                 .orElseThrow(() -> new maker.backend.exception.ResourceNotFoundException("Stock introuvable : " + id));
         stock.setStockMin(Math.max(0, stockMin));
