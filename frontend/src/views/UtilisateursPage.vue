@@ -26,16 +26,16 @@
         <table>
           <thead>
             <tr>
-              <th>Utilisateur</th><th>Email</th><th>Username</th><th>Rôles</th><th>Statut</th>
+              <th>Utilisateur</th><th>Username</th><th>Rôles</th><th>Statut</th>
               <th style="text-align:right;">Actions</th>
             </tr>
           </thead>
           <tbody>
             <tr v-if="chargement">
-              <td colspan="6" style="text-align:center;padding:32px;color:var(--gray-400);">Chargement...</td>
+              <td colspan="5" style="text-align:center;padding:32px;color:var(--gray-400);">Chargement...</td>
             </tr>
             <tr v-else-if="listeFiltree.length === 0">
-              <td colspan="6" style="text-align:center;padding:32px;color:var(--gray-400);">Aucun utilisateur trouvé.</td>
+              <td colspan="5" style="text-align:center;padding:32px;color:var(--gray-400);">Aucun utilisateur trouvé.</td>
             </tr>
             <tr v-for="u in listeFiltree" :key="u.id">
               <td>
@@ -43,10 +43,12 @@
                   <div style="width:36px;height:36px;border-radius:50%;background:var(--navy-xlight);color:var(--navy);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.85rem;flex-shrink:0;">
                     {{ initiales(u.nomComplet) }}
                   </div>
-                  <span style="font-weight:600;color:var(--gray-900);">{{ u.nomComplet }}</span>
+                  <div>
+                    <div style="font-weight:600;color:var(--gray-900);">{{ u.nomComplet }}</div>
+                    <div v-if="u.email" style="font-size:.78rem;color:var(--gray-500);">{{ u.email }}</div>
+                  </div>
                 </div>
               </td>
-              <td style="color:var(--gray-600);">{{ u.email || '—' }}</td>
               <td><code style="color:var(--gray-500);font-size:.82rem;">{{ u.username }}</code></td>
               <td>
                 <span v-for="r in u.roles" :key="r" class="badge badge-navy" style="margin-right:4px;">{{ r }}</span>
