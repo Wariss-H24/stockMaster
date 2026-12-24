@@ -758,6 +758,8 @@ Le proxy Vite redirige automatiquement `/api/*` → `http://localhost:8080/api/*
 
 ## 10. Comptes de démonstration
 
+> Développement uniquement. En production, seul le compte `admin` est créé, avec le mot de passe de la variable `ADMIN_PASSWORD` (Render > Environment).
+
 | Username | Mot de passe | Rôle | Accès |
 |---|---|---|---|
 | `admin` | `admin123` | ADMIN | Accès total |

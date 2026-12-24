@@ -2,16 +2,31 @@ package maker.backend.bootstrap;
 
 import maker.backend.entity.*;
 import maker.backend.repository.*;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
 /**
- * Chargement des données initiales au démarrage (seulement si les tables sont vides).
+ * Données initiales au démarrage.
+ * Mode démo (développement) : comptes et données d'exemple, si les tables sont vides.
+ * Sinon (production) : rôles et un seul administrateur, dont le mot de passe vient de ADMIN_PASSWORD.
  */
 @Configuration
 public class DataLoader {
+
+    private static final Logger log = LoggerFactory.getLogger(DataLoader.class);
+
+    /** Comptes d'exemple, publics : {identifiant, mot de passe, nom complet, rôle} */
+    private static final String[][] COMPTES_DEMO = {
+        {"admin",        "admin123",  "Administrateur", "ADMIN"},
+        {"gestionnaire", "gest123",   "Pierre Martin",  "GESTIONNAIRE"},
+        {"magasinier",   "mag123",    "Sophie Durand",  "MAGASINIER"},
+        {"auditeur",     "audit123",  "Marc Leclerc",   "AUDITEUR"},
+    };
 
     @Bean
     CommandLineRunner init(
@@ -21,7 +36,9 @@ public class DataLoader {
             ZoneFrRepository zoneRepo,
             CategorieRepository categorieRepo,
             ProduitRepository produitRepo,
-            PasswordEncoder passwordEncoder) {
+            PasswordEncoder passwordEncoder,
+            @Value("${stockmaster.demo:false}") boolean demo,
+            @Value("${stockmaster.admin.password:}") String motDePasseAdmin) {
 
         return args -> {
 
@@ -34,22 +51,15 @@ public class DataLoader {
                 }
             }
 
+            if (!demo) {
+                securiserComptes(userRepo, roleRepo, passwordEncoder, motDePasseAdmin);
+                return;
+            }
+
             // --- Utilisateurs de démonstration (mots de passe hashés BCrypt) ---
             if (userRepo.count() == 0) {
-                Object[][] users = {
-                    {"admin",        "admin123",  "Administrateur", "ADMIN"},
-                    {"gestionnaire", "gest123",   "Pierre Martin",  "GESTIONNAIRE"},
-                    {"magasinier",   "mag123",    "Sophie Durand",  "MAGASINIER"},
-                    {"auditeur",     "audit123",  "Marc Leclerc",   "AUDITEUR"},
-                };
-                for (Object[] data : users) {
-                    Utilisateur u = new Utilisateur();
-                    u.setUsername((String) data[0]);
-                    u.setMotDePasse(passwordEncoder.encode((String) data[1]));
-                    u.setNomComplet((String) data[2]);
-                    u.setActif(true);
-                    roleRepo.findByNom((String) data[3]).ifPresent(r -> u.getRoles().add(r));
-                    userRepo.save(u);
+                for (String[] c : COMPTES_DEMO) {
+                    creerCompte(userRepo, roleRepo, passwordEncoder, c[0], c[1], c[2], c[3]);
                 }
             }
 
@@ -131,5 +141,49 @@ public class DataLoader {
                 }
             }
         };
+    }
+
+    /** Hors démo : aucun compte ne doit rester ouvert avec un mot de passe d'exemple. */
+    private static void securiserComptes(UtilisateurRepository userRepo, RoleRepository roleRepo,
+                                         PasswordEncoder encoder, String motDePasseAdmin) {
+        boolean motDePasseFourni = !motDePasseAdmin.isBlank();
+
+        if (userRepo.count() == 0) {
+            if (motDePasseFourni) {
+                creerCompte(userRepo, roleRepo, encoder, "admin", motDePasseAdmin, "Administrateur", "ADMIN");
+                log.info("Compte 'admin' créé avec le mot de passe de ADMIN_PASSWORD");
+            } else {
+                log.error("Aucun compte administrateur : définir ADMIN_PASSWORD puis redémarrer");
+            }
+            return;
+        }
+
+        // Base déjà remplie par une ancienne version : neutraliser les comptes d'exemple restés tels quels
+        for (String[] c : COMPTES_DEMO) {
+            userRepo.findByUsername(c[0])
+                    .filter(u -> encoder.matches(c[1], u.getMotDePasse()))
+                    .ifPresent(u -> {
+                        if (c[0].equals("admin") && motDePasseFourni) {
+                            u.setMotDePasse(encoder.encode(motDePasseAdmin));
+                            u.setActif(true);
+                            log.warn("Mot de passe d'exemple de 'admin' remplacé par celui de ADMIN_PASSWORD");
+                        } else {
+                            u.setActif(false);
+                            log.warn("Compte '{}' désactivé : il utilisait encore le mot de passe d'exemple", c[0]);
+                        }
+                        userRepo.save(u);
+                    });
+        }
+    }
+
+    private static void creerCompte(UtilisateurRepository userRepo, RoleRepository roleRepo, PasswordEncoder encoder,
+                                    String username, String motDePasse, String nomComplet, String role) {
+        Utilisateur u = new Utilisateur();
+        u.setUsername(username);
+        u.setMotDePasse(encoder.encode(motDePasse));
+        u.setNomComplet(nomComplet);
+        u.setActif(true);
+        roleRepo.findByNom(role).ifPresent(r -> u.getRoles().add(r));
+        userRepo.save(u);
     }
 }

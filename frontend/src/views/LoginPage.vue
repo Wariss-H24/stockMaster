@@ -27,7 +27,7 @@
 
         <div class="form-group">
           <label class="form-label">Nom d'utilisateur</label>
-          <input class="form-input" v-model="form.username" placeholder="admin" autocomplete="username" />
+          <input class="form-input" v-model="form.username" placeholder="Votre identifiant" autocomplete="username" />
         </div>
 
         <div class="form-group">
@@ -70,8 +70,8 @@
         </span>
       </p>
 
-      <!-- Comptes de démo -->
-      <div class="demo-box" v-if="mode === 'login'">
+      <!-- Comptes de démo (développement uniquement) -->
+      <div class="demo-box" v-if="mode === 'login' && demoCreds.length">
         <p class="demo-title">Comptes de démonstration</p>
         <div class="demo-grid">
           <button v-for="u in demoCreds" :key="u.username" class="demo-btn" @click="remplir(u)">
@@ -97,12 +97,13 @@ export default {
       chargement: false,
       erreur: '',
       form: { username: '', motDePasse: '', nomComplet: '' },
-      demoCreds: [
+      // Absents du site publié : Vite retire ce bloc à la compilation
+      demoCreds: import.meta.env.DEV ? [
         { role: 'ADMIN',        username: 'admin',        mdp: 'admin123'  },
         { role: 'GESTIONNAIRE', username: 'gestionnaire', mdp: 'gest123'   },
         { role: 'MAGASINIER',   username: 'magasinier',   mdp: 'mag123'    },
         { role: 'AUDITEUR',     username: 'auditeur',     mdp: 'audit123'  },
-      ]
+      ] : []
     }
   },
   methods: {

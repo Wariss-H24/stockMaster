@@ -10,6 +10,9 @@ services:
     envVars:
       - key: JWT_SECRET
         generateValue: true
+      # Mot de passe du compte "admin", à lire dans Render > Environment
+      - key: ADMIN_PASSWORD
+        generateValue: true
       - key: FRONTEND_URL
         value: https://stockmaster-frontend.vercel.app
       - key: DATABASE_URL
