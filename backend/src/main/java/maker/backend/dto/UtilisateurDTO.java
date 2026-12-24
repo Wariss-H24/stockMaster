@@ -1,5 +1,6 @@
 package maker.backend.dto;
 
+import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import lombok.Data;
 
@@ -21,6 +22,9 @@ public class UtilisateurDTO {
 
     @NotBlank(message = "Le nom complet est obligatoire")
     private String nomComplet;
+
+    @Email(message = "L'adresse email est invalide")
+    private String email;
 
     private boolean actif;
 

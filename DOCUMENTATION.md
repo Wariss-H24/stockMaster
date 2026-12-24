@@ -29,7 +29,7 @@
 7. [Système d'authentification complet](#7-système-dauthentification-complet)
 8. [Permissions par rôle](#8-permissions-par-rôle)
 9. [Commandes pour démarrer](#9-commandes-pour-démarrer)
-10. [Comptes de démonstration](#10-comptes-de-démonstration)
+10. [Comptes](#10-comptes)
 
 ---
 
@@ -580,7 +580,6 @@ Page d'authentification. Deux modes : **connexion** et **inscription**.
 Fonctionnalités :
 - Toggle show/hide mot de passe
 - Validation côté client avant envoi
-- Boutons de démo (remplissage automatique)
 - Gestion des deux formats d'erreur backend (`{ message }` et `{ erreurs: {...} }`)
 - Redirection vers `/tableau-de-bord` après succès
 
@@ -759,15 +758,11 @@ Le proxy Vite redirige automatiquement `/api/*` → `http://localhost:8080/api/*
 
 ---
 
-## 10. Comptes de démonstration
+## 10. Comptes
 
-> Développement uniquement. En production, seul le compte `admin` est créé, avec le mot de passe de la variable `ADMIN_PASSWORD` (Render > Environment).
-
-| Username | Mot de passe | Rôle | Accès |
-|---|---|---|---|
-| `admin` | `admin123` | ADMIN | Accès total |
-| `gestionnaire` | `gest123` | GESTIONNAIRE | Lecture + création/modification |
-| `magasinier` | `mag123` | MAGASINIER | Lecture seule |
-| `auditeur` | `audit123` | AUDITEUR | Lecture seule |
+Aucun identifiant n'est écrit dans le code. Au premier démarrage, l'application crée les comptes définis dans
+`backend/.env` (variables `SEED_*`, voir `backend/.env.example`) : ADMIN, GESTIONNAIRE, MAGASINIER et AUDITEUR.
+Ils se modifient ensuite depuis la page Utilisateurs. En production, seul l'administrateur est créé
+(`ADMIN_USERNAME`, `ADMIN_PASSWORD` dans Render > Environment).
 
 > Les mots de passe sont hashés en BCrypt en base. Jamais stockés en clair.

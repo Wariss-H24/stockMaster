@@ -69,17 +69,6 @@
           <a href="#" @click.prevent="basculer">Se connecter</a>
         </span>
       </p>
-
-      <!-- Comptes de démo (développement uniquement) -->
-      <div class="demo-box" v-if="mode === 'login' && demoCreds.length">
-        <p class="demo-title">Comptes de démonstration</p>
-        <div class="demo-grid">
-          <button v-for="u in demoCreds" :key="u.username" class="demo-btn" @click="remplir(u)">
-            <span class="demo-role">{{ u.role }}</span>
-            <span class="demo-user">{{ u.username }} / {{ u.mdp }}</span>
-          </button>
-        </div>
-      </div>
     </div>
   </div>
 </template>
@@ -96,14 +85,7 @@ export default {
       voirMdp: false,
       chargement: false,
       erreur: '',
-      form: { username: '', motDePasse: '', nomComplet: '' },
-      // Absents du site publié : Vite retire ce bloc à la compilation
-      demoCreds: import.meta.env.DEV ? [
-        { role: 'ADMIN',        username: 'admin',        mdp: 'admin123'  },
-        { role: 'GESTIONNAIRE', username: 'gestionnaire', mdp: 'gest123'   },
-        { role: 'MAGASINIER',   username: 'magasinier',   mdp: 'mag123'    },
-        { role: 'AUDITEUR',     username: 'auditeur',     mdp: 'audit123'  },
-      ] : []
+      form: { username: '', motDePasse: '', nomComplet: '' }
     }
   },
   methods: {
@@ -111,10 +93,6 @@ export default {
       this.mode = this.mode === 'login' ? 'register' : 'login'
       this.erreur = ''
       this.form = { username: '', motDePasse: '', nomComplet: '' }
-    },
-    remplir(u) {
-      this.form.username = u.username
-      this.form.motDePasse = u.mdp
     },
     async soumettre() {
       // Validation minimale côté client avant d'envoyer
@@ -225,35 +203,4 @@ export default {
 }
 .auth-switch a { color: var(--navy); font-weight: 600; text-decoration: none; }
 .auth-switch a:hover { text-decoration: underline; }
-
-/* Comptes de démo */
-.demo-box {
-  margin-top: 24px;
-  border-top: 1px solid var(--gray-200);
-  padding-top: 18px;
-}
-.demo-title {
-  font-size: .72rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: .06em;
-  color: var(--gray-400);
-  margin-bottom: 10px;
-}
-.demo-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
-.demo-btn {
-  background: var(--gray-50);
-  border: 1px solid var(--gray-200);
-  border-radius: var(--radius-sm);
-  padding: 7px 10px;
-  cursor: pointer;
-  text-align: left;
-  transition: background .15s;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-.demo-btn:hover { background: var(--navy-xlight); border-color: var(--navy); }
-.demo-role { font-size: .68rem; font-weight: 700; color: var(--navy); text-transform: uppercase; }
-.demo-user { font-size: .72rem; color: var(--gray-500); }
 </style>

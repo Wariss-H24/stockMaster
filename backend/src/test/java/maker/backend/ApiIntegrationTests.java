@@ -40,7 +40,7 @@ class ApiIntegrationTests {
     @Test
     void roleInsuffisant_403_etNon401() throws Exception {
         // Un 401 ici déconnecterait l'utilisateur côté frontend
-        assertThat(appel(HttpMethod.GET, "/api/utilisateurs", token("magasinier", "mag123"), null)
+        assertThat(appel(HttpMethod.GET, "/api/utilisateurs", token("magasinier", "mag-test"), null)
                 .getStatusCode().value()).isEqualTo(403);
     }
 
@@ -96,7 +96,7 @@ class ApiIntegrationTests {
 
     @Test
     void tableauDeBord_accessibleAuMagasinier() throws Exception {
-        assertThat(appel(HttpMethod.GET, "/api/dashboard/kpis", token("magasinier", "mag123"), null)
+        assertThat(appel(HttpMethod.GET, "/api/dashboard/kpis", token("magasinier", "mag-test"), null)
                 .getStatusCode().value()).isEqualTo(200);
     }
 
@@ -149,7 +149,7 @@ class ApiIntegrationTests {
                 Map.of("username", username, "motDePasse", motDePasse))).get("token").asText();
     }
 
-    private String admin() throws Exception { return token("admin", "admin123"); }
+    private String admin() throws Exception { return token("admin", "admin-test"); }
 
     private String nouvelleReference() { return "T-" + UUID.randomUUID(); }
 

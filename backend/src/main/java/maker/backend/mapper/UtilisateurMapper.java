@@ -20,6 +20,7 @@ public class UtilisateurMapper {
         dto.setId(u.getId());
         dto.setUsername(u.getUsername());
         dto.setNomComplet(u.getNomComplet());
+        dto.setEmail(u.getEmail());
         dto.setActif(u.isActif());
         dto.setRoles(u.getRoles().stream().map(Role::getNom).collect(Collectors.toSet()));
         return dto;
@@ -30,6 +31,7 @@ public class UtilisateurMapper {
         Utilisateur u = new Utilisateur();
         u.setUsername(dto.getUsername());
         u.setNomComplet(dto.getNomComplet());
+        u.setEmail(dto.getEmail());
         u.setMotDePasse(dto.getMotDePasse());
         u.setActif(dto.isActif());
         return u;

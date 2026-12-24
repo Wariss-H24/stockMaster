@@ -27,6 +27,9 @@ public class Utilisateur {
     @NotBlank
     private String nomComplet;
 
+    // Facultatif ; plusieurs comptes peuvent partager la même adresse
+    private String email;
+
     // Actif = true par défaut, désactivable sans suppression physique
     private boolean actif = true;
 

@@ -73,6 +73,7 @@ public class UtilisateurService {
                 .orElseThrow(() -> new ResourceNotFoundException("Utilisateur introuvable : " + id));
         existing.setUsername(dto.getUsername());
         existing.setNomComplet(dto.getNomComplet());
+        existing.setEmail(dto.getEmail());
         existing.setActif(dto.isActif());
         if (dto.getMotDePasse() != null && !dto.getMotDePasse().isBlank()) {
             log.info("[MODIFIER] Nouveau mot de passe pour '{}'", dto.getUsername());

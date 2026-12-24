@@ -26,16 +26,16 @@
         <table>
           <thead>
             <tr>
-              <th>Utilisateur</th><th>Username</th><th>Rôles</th><th>Statut</th>
+              <th>Utilisateur</th><th>Email</th><th>Username</th><th>Rôles</th><th>Statut</th>
               <th style="text-align:right;">Actions</th>
             </tr>
           </thead>
           <tbody>
             <tr v-if="chargement">
-              <td colspan="5" style="text-align:center;padding:32px;color:var(--gray-400);">Chargement...</td>
+              <td colspan="6" style="text-align:center;padding:32px;color:var(--gray-400);">Chargement...</td>
             </tr>
             <tr v-else-if="listeFiltree.length === 0">
-              <td colspan="5" style="text-align:center;padding:32px;color:var(--gray-400);">Aucun utilisateur trouvé.</td>
+              <td colspan="6" style="text-align:center;padding:32px;color:var(--gray-400);">Aucun utilisateur trouvé.</td>
             </tr>
             <tr v-for="u in listeFiltree" :key="u.id">
               <td>
@@ -46,6 +46,7 @@
                   <span style="font-weight:600;color:var(--gray-900);">{{ u.nomComplet }}</span>
                 </div>
               </td>
+              <td style="color:var(--gray-600);">{{ u.email || '—' }}</td>
               <td><code style="color:var(--gray-500);font-size:.82rem;">{{ u.username }}</code></td>
               <td>
                 <span v-for="r in u.roles" :key="r" class="badge badge-navy" style="margin-right:4px;">{{ r }}</span>
@@ -115,6 +116,10 @@
           <div class="form-group">
             <label class="form-label">Nom complet *</label>
             <input class="form-input" v-model="form.nomComplet" placeholder="Jean Dupont" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Email</label>
+            <input class="form-input" type="email" v-model="form.email" placeholder="jean.dupont@exemple.com" />
           </div>
           <div class="form-group">
             <label class="form-label">Username *</label>
@@ -188,7 +193,7 @@ export default {
       // action : 'desactiver' | 'supprimer'
       confirm: { visible: false, cible: null, action: '' },
       rolesDisponibles: ['ADMIN', 'GESTIONNAIRE', 'MAGASINIER', 'AUDITEUR'],
-      form: { id: null, nomComplet: '', username: '', motDePasse: '', actif: true, roles: [] }
+      form: { id: null, nomComplet: '', email: '', username: '', motDePasse: '', actif: true, roles: [] }
     }
   },
   computed: {
@@ -198,7 +203,8 @@ export default {
       if (!q) return this.liste
       return this.liste.filter(u =>
         u.nomComplet?.toLowerCase().includes(q) ||
-        u.username?.toLowerCase().includes(q)
+        u.username?.toLowerCase().includes(q) ||
+        u.email?.toLowerCase().includes(q)
       )
     }
   },
@@ -217,8 +223,8 @@ export default {
       this.erreur = ''
       this.roleSelectionne = u?.roles?.[0] || ''
       this.form = u
-        ? { id: u.id, nomComplet: u.nomComplet, username: u.username, motDePasse: '', actif: u.actif, roles: [...(u.roles || [])] }
-        : { id: null, nomComplet: '', username: '', motDePasse: '', actif: true, roles: [] }
+        ? { id: u.id, nomComplet: u.nomComplet, email: u.email || '', username: u.username, motDePasse: '', actif: u.actif, roles: [...(u.roles || [])] }
+        : { id: null, nomComplet: '', email: '', username: '', motDePasse: '', actif: true, roles: [] }
       this.modal = true
     },
     async sauvegarder() {
@@ -232,6 +238,7 @@ export default {
 
       const payload = {
         nomComplet: this.form.nomComplet.trim(),
+        email:      this.form.email.trim() || null,
         username:   this.form.username.trim(),
         actif:      this.form.actif,
         roles:      this.roleSelectionne ? [this.roleSelectionne] : []
