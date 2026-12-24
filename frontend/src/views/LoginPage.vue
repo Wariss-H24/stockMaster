@@ -3,45 +3,18 @@
 
     <!-- Présentation (masquée sur mobile) -->
     <aside class="auth-aside">
-      <div class="brand brand-light">
-        <svg width="36" height="36" viewBox="0 0 36 36" fill="none" aria-hidden="true">
-          <rect width="36" height="36" rx="8" fill="#fff" fill-opacity=".14"/>
-          <path d="M8 13h20M8 18h13M8 23h16" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/>
-        </svg>
-        <span>StockMaster</span>
-      </div>
-
+      <SceneEntrepot class="scene" />
+      <div class="brand"><LogoMark :taille="44" /><span>StockMaster</span></div>
       <div class="aside-text">
-        <h2>Vos entrepôts,<br>sous contrôle.</h2>
-        <p>Réceptions, sorties, transferts et inventaires : suivez chaque produit, de son arrivée à son départ.</p>
+        <h2>Chaque produit,<br>à sa place.</h2>
+        <p>Suivez vos stocks de la réception à l'expédition, dans tous vos entrepôts.</p>
       </div>
-
-      <!-- Rayonnage -->
-      <svg class="rack" viewBox="8 0 504 300" preserveAspectRatio="xMinYMax meet" fill="none" aria-hidden="true">
-        <g v-for="b in cartons" :key="b.x + '-' + b.y">
-          <rect :x="b.x" :y="b.y - b.h" :width="b.w" :height="b.h" rx="3" :fill="b.couleur"/>
-          <rect :x="b.x + b.w / 2 - 5" :y="b.y - b.h" width="10" :height="b.h * .38" fill="#0f172a" fill-opacity=".16"/>
-        </g>
-        <path d="M12 96h496M12 192h496M12 288h496" stroke="#8fb0d9" stroke-width="6" stroke-linecap="round"/>
-        <path d="M16 8v292M260 8v292M504 8v292" stroke="#5f86b8" stroke-width="6" stroke-linecap="round"/>
-        <!-- Lecture du carton orange -->
-        <g class="scan">
-          <path d="M288 128v-10h10M372 118h10v10M382 180v10h-10M298 190h-10v-10" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-          <path class="scan-line" d="M294 124h82" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>
-        </g>
-      </svg>
     </aside>
 
     <!-- Formulaire -->
     <main class="auth-main">
       <div class="auth-form">
-        <div class="brand brand-mobile">
-          <svg width="36" height="36" viewBox="0 0 36 36" fill="none" aria-hidden="true">
-            <rect width="36" height="36" rx="8" fill="#1e3a5f"/>
-            <path d="M8 13h20M8 18h13M8 23h16" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/>
-          </svg>
-          <span>StockMaster</span>
-        </div>
+        <div class="brand brand-mobile"><LogoMark :taille="44" /><span>StockMaster</span></div>
 
         <h1 class="auth-title">{{ mode === 'login' ? 'Connexion' : 'Créer un compte' }}</h1>
         <p class="auth-subtitle">
@@ -127,19 +100,12 @@
 <script>
 import { authApi } from '../services/api.js'
 import { authStore } from '../services/authStore.js'
-
-// Cartons du rayonnage décoratif : [x, base, largeur, hauteur, couleur]
-const CARTONS = [
-  [34, 93, 62, 48, '#d9b48a'], [102, 93, 44, 62, '#c79a6b'], [152, 93, 78, 40, '#e6c9a5'],
-  [284, 93, 70, 56, '#c79a6b'], [362, 93, 52, 38, '#d9b48a'], [422, 93, 60, 64, '#e6c9a5'],
-  [34, 189, 84, 58, '#e6c9a5'], [126, 189, 52, 40, '#c79a6b'], [184, 189, 48, 66, '#d9b48a'],
-  [300, 189, 70, 58, '#f59e0b'], [402, 189, 76, 44, '#d9b48a'],
-  [34, 285, 56, 64, '#c79a6b'], [98, 285, 70, 46, '#d9b48a'],
-  [284, 285, 88, 60, '#e6c9a5'], [380, 285, 46, 42, '#c79a6b'], [434, 285, 48, 62, '#d9b48a']
-].map(([x, y, w, h, couleur]) => ({ x, y, w, h, couleur }))
+import LogoMark from '../components/LogoMark.vue'
+import SceneEntrepot from '../components/SceneEntrepot.vue'
 
 export default {
   name: 'LoginPage',
+  components: { LogoMark, SceneEntrepot },
   data() {
     return {
       mode: 'login',
@@ -150,7 +116,6 @@ export default {
       form: { username: '', motDePasse: '', nomComplet: '' }
     }
   },
-  created() { this.cartons = CARTONS },
   mounted() { this.$refs.username.focus() },
   methods: {
     verifierMaj(e) {
@@ -203,26 +168,22 @@ export default {
 </script>
 
 <style scoped>
-.auth-layout { min-height: 100vh; display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); background: var(--white); }
+.auth-layout { min-height: 100vh; display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); background: var(--white); }
 
 /* Présentation */
 .auth-aside {
-  background: var(--navy);
-  color: #fff;
-  padding: 44px 56px 0;
-  display: flex;
-  flex-direction: column;
+  position: relative;
   overflow: hidden;
+  padding: 48px 56px;
+  color: #fff;
+  background: linear-gradient(160deg, #1b3d70 0%, #11284d 48%, #0b1a34 100%);
 }
-.brand { display: flex; align-items: center; gap: 11px; font-size: 1.15rem; font-weight: 700; }
-.brand-mobile { display: none; color: var(--navy); margin-bottom: 36px; }
-.aside-text { margin: auto 0; padding: 40px 0; }
-.aside-text h2 { font-size: clamp(2rem, 3.2vw, 3.1rem); line-height: 1.12; letter-spacing: -.025em; font-weight: 700; margin-bottom: 18px; }
-.aside-text p { font-size: 1.05rem; line-height: 1.6; color: #c9d8ec; max-width: 44ch; }
-.rack { width: 100%; max-width: 680px; max-height: 44vh; display: block; flex-shrink: 0; }
-
-.scan-line { animation: scan 2.8s ease-in-out infinite alternate; }
-@keyframes scan { from { transform: translateY(0); } to { transform: translateY(60px); } }
+.brand { position: relative; display: flex; align-items: center; gap: 13px; font-size: 1.4rem; font-weight: 700; letter-spacing: -.02em; }
+.brand-mobile { display: none; color: var(--gray-900); margin-bottom: 40px; }
+.aside-text { position: relative; margin-top: clamp(28px, 7vh, 76px); }
+.aside-text h2 { font-size: clamp(2.2rem, 3.6vw, 3.7rem); line-height: 1.06; letter-spacing: -.035em; font-weight: 700; margin-bottom: 18px; }
+.aside-text p { font-size: 1.1rem; line-height: 1.55; color: #c3d5f0; max-width: 36ch; }
+.scene { position: absolute; right: -20%; bottom: -20%; width: 118%; height: 80%; }
 
 /* Formulaire */
 .auth-main { display: flex; align-items: center; justify-content: center; padding: 40px 28px; }
@@ -272,10 +233,10 @@ export default {
   width: 100%; height: 48px; margin-top: 6px;
   display: flex; align-items: center; justify-content: center; gap: 10px;
   font-size: 1rem; font-weight: 600; color: #fff;
-  background: var(--navy); border: none; border-radius: var(--radius);
+  background: #1d4ed8; border: none; border-radius: var(--radius);
   cursor: pointer; transition: background .15s;
 }
-.submit:hover:not(:disabled) { background: var(--navy-light); }
+.submit:hover:not(:disabled) { background: #1e40af; }
 .submit:disabled { opacity: .75; cursor: progress; }
 .submit:focus-visible, .eye-btn:focus-visible, .auth-switch button:focus-visible { outline: 3px solid rgba(37,99,235,.45); outline-offset: 2px; }
 .spinner { width: 17px; height: 17px; border: 2px solid rgba(255,255,255,.35); border-top-color: #fff; border-radius: 50%; animation: tourne .7s linear infinite; }

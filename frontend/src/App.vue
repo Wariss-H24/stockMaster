@@ -7,10 +7,7 @@
     <aside class="sidebar">
       <div class="sidebar-header">
         <div class="brand">
-          <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
-            <rect width="28" height="28" rx="6" fill="#1e3a5f"/>
-            <path d="M6 10h16M6 14h10M6 18h13" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
-          </svg>
+          <LogoMark :taille="32" />
           <span class="brand-name">StockMaster</span>
         </div>
         <button class="sidebar-close" @click="sidebarOuverte = false">
@@ -139,9 +136,11 @@
 <script>
 import { authStore } from './services/authStore.js'
 import { alerteApi } from './services/api.js'
+import LogoMark from './components/LogoMark.vue'
 
 export default {
   name: 'App',
+  components: { LogoMark },
   data() {
     return { sidebarOuverte: false, auth: authStore, nbAlertes: 0, _alerteTimer: null }
   },
