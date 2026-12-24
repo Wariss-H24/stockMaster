@@ -331,7 +331,7 @@ export default {
 .valeur-banner strong { font-size: 1.25rem; font-weight: 800; margin-left: 4px; }
 
 /* Dashboard grid */
-.dashboard-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.dashboard-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
 
 /* Graphiques */
 .chart-card { padding: 20px 24px; }
@@ -413,14 +413,17 @@ export default {
 /* Responsive */
 @media (max-width: 1200px) {
   .kpi-grid { grid-template-columns: repeat(4, 1fr); }
-  .dashboard-grid { grid-template-columns: 1fr; }
+  .dashboard-grid { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 900px) {
   .kpi-grid { grid-template-columns: repeat(2, 1fr); }
   .skeleton-grid { grid-template-columns: repeat(2, 1fr); }
 }
 @media (max-width: 480px) {
-  .kpi-grid { grid-template-columns: 1fr 1fr; }
+  .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .kpi-card { padding: 14px; gap: 10px; }
+  .kpi-icon { width: 36px; height: 36px; }
   .kpi-value { font-size: 1.5rem; }
+  .valeur-banner { padding: 14px 16px; flex-wrap: wrap; }
 }
 </style>

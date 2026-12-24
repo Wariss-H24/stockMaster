@@ -75,7 +75,7 @@
               <td>{{ formaterDate(b.date) }}</td>
               <td style="text-align:right;">
                 <div style="display:flex;gap:6px;justify-content:flex-end;">
-                  <button class="btn btn-outline btn-sm" @click="ouvrirModal(b)">Voir</button>
+                  <button class="btn btn-outline btn-sm" @click="ouvrirModal(b)">{{ peutEcrire && b.statut === 'BROUILLON' ? 'Modifier' : 'Voir' }}</button>
                   <button v-if="peutEcrire && b.statut === 'BROUILLON'" class="btn btn-primary btn-sm" @click="valider(b)">Valider</button>
                   <button v-if="peutSupprimer && b.statut === 'BROUILLON'" class="btn btn-danger btn-sm" @click="demanderSuppression(b)">Supprimer</button>
                 </div>
@@ -90,12 +90,12 @@
     <div class="modal-overlay" v-if="modal" @click.self="modal = false">
       <div class="modal large-modal">
         <div class="modal-header">
-          <h3 class="modal-title">{{ form.id ? 'Modifier le bon de réception' : 'Nouveau bon de réception' }}</h3>
+          <h3 class="modal-title">{{ !modifiable ? 'Bon de réception' : form.id ? 'Modifier le bon de réception' : 'Nouveau bon de réception' }}</h3>
           <button class="modal-close" @click="modal = false">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
           </button>
         </div>
-        <div class="modal-body">
+        <fieldset class="modal-body" :disabled="!modifiable">
           <div class="form-row">
             <div class="form-group">
               <label class="form-label">Fournisseur *</label>
@@ -106,7 +106,8 @@
             </div>
             <div class="form-group">
               <label class="form-label">Entrepôt *</label>
-              <select class="form-select" v-model.number="form.entrepotId">
+              <select class="form-select" v-model.number="form.entrepotId"
+                @change="form.zoneId = null; form.rayonId = null; form.etagereId = null; form.emplacementId = null">
                 <option value="">Sélectionner</option>
                 <option v-for="e in entrepots" :key="e.id" :value="e.id">{{ e.nom }}</option>
               </select>
@@ -195,10 +196,10 @@
             <button class="btn btn-outline" @click.prevent="ajouterLigne">Ajouter une ligne</button>
           </div>
           <div class="form-error" v-if="erreur">{{ erreur }}</div>
-        </div>
+        </fieldset>
         <div class="modal-footer">
           <button class="btn btn-outline" @click="modal = false">Annuler</button>
-          <button class="btn btn-primary" @click="sauvegarder">Sauvegarder</button>
+          <button v-if="modifiable" class="btn btn-primary" @click="sauvegarder">Sauvegarder</button>
         </div>
       </div>
     </div>
@@ -261,6 +262,8 @@ export default {
       const emp = this.emplacementSelectionne
       return emp ? emp.codeComplet : ''
     },
+    // Un bon validé ne se modifie plus : la fenêtre passe en lecture seule
+    modifiable() { return this.peutEcrire && (!this.form.id || this.form.statut === 'BROUILLON') },
     listeFiltree() {
       const q = this.recherche.toLowerCase()
       if (!q) return this.liste
@@ -313,6 +316,7 @@ export default {
       if (b) {
         this.form = {
           id:               b.id,
+          statut:           b.statut,
           fournisseurId:    b.fournisseurId,
           entrepotId:       b.entrepotId,
           zoneId:           b.zoneId           || null,
@@ -384,6 +388,7 @@ export default {
 </script>
 
 <style scoped>
+fieldset { border: none; min-width: 0; }
 .empty-state { text-align:center;padding:32px;color:var(--gray-400); }
 .large-modal { max-width: 900px; }
 .line-table { margin-top: 20px; border: 1px solid var(--gray-200); border-radius: var(--radius-sm); padding: 18px; background: var(--gray-50); }

@@ -20,6 +20,7 @@
           </svg>
           <input v-model="recherche" placeholder="Filtrer par produit, entrepôt, zone..." />
         </div>
+        <button class="btn btn-outline" :disabled="listeFiltree.length === 0" @click="exporter">Exporter en CSV</button>
       </div>
 
       <div class="table-wrap">
@@ -57,6 +58,7 @@
 
 <script>
 import { mouvementStockApi } from '../services/api.js'
+import { exporterCsv } from '../services/csv.js'
 
 export default {
   name: 'MouvementsStockPage',
@@ -81,6 +83,18 @@ export default {
     },
     changerFiltre(type) {
       this.filtre = type
+    },
+    exporter() {
+      exporterCsv('mouvements', [
+        { titre: 'Date', valeur: m => this.formaterDate(m.date) },
+        { titre: 'Référence', valeur: m => m.produitReference },
+        { titre: 'Produit', valeur: m => m.produitNom },
+        { titre: 'Entrepôt', valeur: m => m.entrepotNom },
+        { titre: 'Zone', valeur: m => m.zoneNom },
+        { titre: 'Type', valeur: m => m.type },
+        { titre: 'Quantité', valeur: m => m.quantite },
+        { titre: 'Source', valeur: m => m.source }
+      ], this.listeFiltree)
     },
     formaterDate(date) {
       if (!date) return '—'

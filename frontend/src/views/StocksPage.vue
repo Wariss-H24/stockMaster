@@ -6,7 +6,7 @@
     </div>
 
     <!-- KPIs rapides -->
-    <div class="stats-grid" style="grid-template-columns:repeat(3,1fr);margin-bottom:20px;">
+    <div class="stats-grid" style="--colonnes:3;margin-bottom:20px;">
       <div class="stat-card">
         <div class="stat-icon" style="background:var(--navy-xlight);">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
@@ -58,6 +58,7 @@
             ⚠ Critiques ({{ stocksCritiques }})
           </button>
         </div>
+        <button class="btn btn-outline" :disabled="listeFiltree.length === 0" @click="exporter">Exporter en CSV</button>
       </div>
 
       <div class="table-wrap">
@@ -119,6 +120,7 @@
 
 <script>
 import { stockApi } from '../services/api.js'
+import { exporterCsv } from '../services/csv.js'
 import { authStore } from '../services/authStore.js'
 
 export default {
@@ -145,6 +147,19 @@ export default {
   },
   async mounted() { await this.charger() },
   methods: {
+    exporter() {
+      exporterCsv('stocks', [
+        { titre: 'Référence', valeur: s => s.produitReference },
+        { titre: 'Produit', valeur: s => s.produitNom },
+        { titre: 'Entrepôt', valeur: s => s.entrepotNom },
+        { titre: 'Zone', valeur: s => s.zoneNom },
+        { titre: 'Emplacement', valeur: s => s.emplacementCodeComplet },
+        { titre: 'Disponible', valeur: s => s.quantiteDisponible },
+        { titre: 'Réservé', valeur: s => s.quantiteReservee },
+        { titre: 'En transit', valeur: s => s.quantiteTransit },
+        { titre: 'Stock minimum', valeur: s => s.stockMin }
+      ], this.listeFiltree)
+    },
     estCritique(s) {
       return s.stockMin > 0 && s.quantiteDisponible < s.stockMin
     },

@@ -6,7 +6,7 @@
     </div>
 
     <!-- Stats -->
-    <div class="stats-grid" style="grid-template-columns:repeat(4,1fr);margin-bottom:24px;">
+    <div class="stats-grid" style="--colonnes:4;margin-bottom:24px;">
       <div class="stat-card">
         <div class="stat-icon" style="background:var(--navy-xlight);">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="18" height="18" rx="2" stroke="var(--navy)" stroke-width="1.8"/><path d="M8 12h8M8 8h8M8 16h5" stroke="var(--navy)" stroke-width="1.6" stroke-linecap="round"/></svg>

@@ -337,6 +337,7 @@
 import { BrowserMultiFormatReader } from '@zxing/browser'
 import { NotFoundException } from '@zxing/library'
 import { produitApi, emplacementApi, qrApi } from '../services/api.js'
+import { imprimerQr } from '../services/impression.js'
 import { authStore } from '../services/authStore.js'
 
 export default {
@@ -435,23 +436,11 @@ export default {
     },
 
     imprimerQr() {
-      const win = window.open('', '_blank')
-      win.document.write(`
-        <html><head><title>QR — ${this.qrGenere.label}</title>
-        <style>
-          body { font-family: sans-serif; text-align: center; padding: 40px; }
-          img  { width: 300px; height: 300px; border: 1px solid #e2e8f0; border-radius: 8px; }
-          h2   { font-size: 16px; margin-top: 16px; }
-          p    { font-size: 12px; color: #666; }
-        </style></head>
-        <body>
-          <img src="${this.qrGenere.url}" />
-          <h2>${this.qrGenere.label}</h2>
-          <p>${this.typeQr === 'produit' ? 'PRODUCT' : 'LOCATION'} — ID ${this.qrGenere.id}</p>
-          <script>window.onload = () => { window.print(); window.close(); }<\/script>
-        </body></html>
-      `)
-      win.document.close()
+      imprimerQr({
+        url: this.qrGenere.url,
+        titre: this.qrGenere.label,
+        detail: `${this.typeQr === 'produit' ? 'PRODUCT' : 'LOCATION'} — ID ${this.qrGenere.id}`
+      })
     },
 
     async telechargerQr() {

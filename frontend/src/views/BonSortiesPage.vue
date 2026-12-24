@@ -45,7 +45,7 @@
               <td>{{ b.bordereauReference || '—' }}</td>
               <td>{{ formaterDate(b.date) }}</td>
               <td style="text-align:right;">
-                <button class="btn btn-outline btn-sm" @click="ouvrirModal(b)">Voir</button>
+                <button class="btn btn-outline btn-sm" @click="ouvrirModal(b)">{{ peutEcrire && b.statut === 'BROUILLON' ? 'Modifier' : 'Voir' }}</button>
                 <button v-if="peutEcrire && b.statut === 'BROUILLON'" class="btn btn-primary btn-sm" @click="valider(b)">Valider</button>
                 <button v-if="peutSupprimer && b.statut === 'BROUILLON'" class="btn btn-danger btn-sm" @click="demanderSuppression(b)">Supprimer</button>
               </td>
@@ -93,10 +93,10 @@
     <div class="modal-overlay" v-if="modal" @click.self="modal = false">
       <div class="modal large-modal">
         <div class="modal-header">
-          <h3 class="modal-title">{{ form.id ? 'Modifier le bon de sortie' : 'Nouveau bon de sortie' }}</h3>
+          <h3 class="modal-title">{{ !modifiable ? 'Bon de sortie' : form.id ? 'Modifier le bon de sortie' : 'Nouveau bon de sortie' }}</h3>
           <button class="modal-close" @click="modal = false">✕</button>
         </div>
-        <div class="modal-body">
+        <fieldset class="modal-body" :disabled="!modifiable">
           <div class="form-row">
             <div class="form-group">
               <label class="form-label">Entrepôt *</label>
@@ -144,10 +144,10 @@
             <button class="btn btn-outline" @click.prevent="ajouterLigne">Ajouter une ligne</button>
           </div>
           <div class="form-error" v-if="erreur">{{ erreur }}</div>
-        </div>
+        </fieldset>
         <div class="modal-footer">
           <button class="btn btn-outline" @click="modal = false">Annuler</button>
-          <button class="btn btn-primary" @click="sauvegarder">Sauvegarder</button>
+          <button v-if="modifiable" class="btn btn-primary" @click="sauvegarder">Sauvegarder</button>
         </div>
       </div>
     </div>
@@ -174,6 +174,8 @@ export default {
   computed: {
     peutEcrire()    { return authStore.aUnRole('ADMIN', 'GESTIONNAIRE', 'MAGASINIER') },
     peutSupprimer() { return authStore.aUnRole('ADMIN', 'GESTIONNAIRE') },
+    // Un bon validé ne se modifie plus : la fenêtre passe en lecture seule
+    modifiable() { return this.peutEcrire && (!this.form.id || this.form.statut === 'BROUILLON') },
     listeFiltree() {
       const q = this.recherche.toLowerCase()
       if (!q) return this.liste
@@ -215,6 +217,7 @@ export default {
       if (b) {
         this.form = {
           id:          b.id,
+          statut:      b.statut,
           entrepotId:  b.entrepotId,
           destination: b.destination,
           commentaire: b.commentaire || '',
@@ -292,6 +295,7 @@ export default {
 </script>
 
 <style scoped>
+fieldset { border: none; min-width: 0; }
 .empty-state { text-align:center;padding:32px;color:var(--gray-400); }
 .large-modal { max-width: 860px; }
 .line-table { margin-top: 20px; border: 1px solid var(--gray-200); border-radius: var(--radius-sm); padding: 18px; background: var(--gray-50); }
