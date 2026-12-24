@@ -38,9 +38,15 @@ export default {
 .vert   { background: var(--success-bg);  color: #15703a; }
 strong { display: block; font-size: 1.55rem; font-weight: 700; letter-spacing: -.02em; line-height: 1.15; color: var(--gray-900); }
 small { font-size: .87rem; color: var(--gray-500); }
+/* Deux par rangée, et la dernière prend toute la largeur si elle se retrouve seule */
+@media (max-width: 1230px) {
+  .resume { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .resume-carte:last-child:nth-child(odd) { grid-column: 1 / -1; }
+}
 @media (max-width: 640px) {
-  .resume { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .resume { gap: 10px; }
   .resume-carte { flex-direction: column; align-items: flex-start; gap: 10px; padding: 14px; }
+  .resume-carte:last-child:nth-child(odd) { flex-direction: row; align-items: center; }
   .resume-icone { width: 38px; height: 38px; }
 }
 </style>

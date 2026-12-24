@@ -1,142 +1,133 @@
 <template>
   <div>
-    <div class="page-header">
-      <h1 class="page-title">Fournisseurs</h1>
-      <p class="page-subtitle">Gestion des partenaires d'achat — Module 6</p>
-    </div>
+    <header class="entete-page">
+      <div>
+        <h1 class="page-title">Fournisseurs</h1>
+        <p class="page-subtitle">Ceux qui vous livrent, comment les joindre et ce qu'ils ont livré.</p>
+      </div>
+      <button v-if="peutEcrire" class="btn btn-primary" @click="ouvrirModal()"><Icone nom="plus" :taille="16" /> Nouveau fournisseur</button>
+    </header>
 
-    <div class="card">
-      <div class="toolbar">
-        <div class="search-box">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
-            <circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="1.8"/>
-            <path d="M20 20l-3-3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
-          </svg>
-          <input v-model="recherche" placeholder="Rechercher un fournisseur..." />
-        </div>
-        <button class="btn btn-primary" @click="ouvrirModal()" v-if="peutEcrire">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
-            <path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
-          </svg>
-          Nouveau fournisseur
-        </button>
+    <ToastErreur :message="toast" @fermer="toast = ''" />
+
+    <ResumeCartes v-if="liste.length" v-model="filtre" :cartes="cartes" />
+
+    <section class="card liste">
+      <div v-if="liste.length" class="liste-outils">
+        <label class="champ-recherche">
+          <Icone nom="recherche" :taille="17" />
+          <input v-model="recherche" type="search" aria-label="Rechercher" placeholder="Nom, contact, téléphone, e-mail…" />
+        </label>
+        <span class="liste-compte">{{ listeFiltree.length }} sur {{ liste.length }}</span>
       </div>
 
-      <div class="table-wrap">
-        <table>
+      <div v-if="listeFiltree.length" class="table-wrap">
+        <table class="tableau-liste">
           <thead>
-            <tr>
-              <th>Nom</th><th>Téléphone</th><th>Email</th><th>Contact</th><th style="text-align:right;">Actions</th>
-            </tr>
+            <tr><th>Fournisseur</th><th>Téléphone</th><th>E-mail</th><th></th></tr>
           </thead>
           <tbody>
-            <tr v-if="chargement">
-              <td colspan="5" class="empty-state">Chargement...</td>
-            </tr>
-            <tr v-else-if="listeFiltree.length === 0">
-              <td colspan="5" class="empty-state">Aucun fournisseur trouvé.</td>
-            </tr>
             <tr v-for="f in listeFiltree" :key="f.id">
-              <td><strong>{{ f.nom }}</strong></td>
-              <td>{{ f.telephone || '—' }}</td>
-              <td>{{ f.email || '—' }}</td>
-              <td>{{ f.contactPrincipal || '—' }}</td>
-              <td style="text-align:right;">
-                <button class="btn btn-outline btn-sm" @click="voirLivraisons(f)">
-                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none"><path d="M4 6h16M4 10h16M4 14h8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
-                  Livraisons
-                </button>
-                <button class="btn btn-outline btn-sm" @click="ouvrirModal(f)">Éditer</button>
-                <button class="btn btn-danger btn-sm" @click="demanderDesactivation(f)" v-if="f.actif">Désactiver</button>
+              <td class="principal">
+                <div class="identite">
+                  <span class="identite-icone"><Icone nom="camion" :taille="20" /></span>
+                  <div>
+                    <span class="fort">{{ f.nom }}</span>
+                    <span v-if="f.contactPrincipal" class="discret">{{ f.contactPrincipal }}</span>
+                  </div>
+                </div>
+              </td>
+              <td data-titre="Téléphone"><a v-if="f.telephone" class="lien" :href="'tel:' + f.telephone.replace(/[^+\d]/g, '')">{{ f.telephone }}</a><span v-else>—</span></td>
+              <td data-titre="E-mail"><a v-if="f.email" class="lien" :href="'mailto:' + f.email">{{ f.email }}</a><span v-else>—</span></td>
+              <td class="commandes">
+                <div class="actions-ligne">
+                  <button class="btn btn-outline" @click="voirLivraisons(f)">Livraisons</button>
+                  <template v-if="peutEcrire">
+                    <button class="bouton-icone" title="Modifier" :aria-label="`Modifier ${f.nom}`" @click="ouvrirModal(f)"><Icone nom="modifier" /></button>
+                    <button class="bouton-icone danger" title="Désactiver" :aria-label="`Désactiver ${f.nom}`" @click="aDesactiver = f"><Icone nom="desactiver" /></button>
+                  </template>
+                </div>
               </td>
             </tr>
           </tbody>
         </table>
       </div>
-    </div>
+      <EtatListe v-else :chargement="chargement" :erreur="erreurListe" :filtree="liste.length > 0" icone="camion"
+                 titre="Aucun fournisseur" texte="Ajoutez vos fournisseurs pour pouvoir créer des bons de réception."
+                 @reessayer="charger" @effacer="effacerFiltres">
+        <button v-if="peutEcrire" class="btn btn-primary" @click="ouvrirModal()">Nouveau fournisseur</button>
+      </EtatListe>
+    </section>
 
     <div class="modal-overlay" v-if="modal" @click.self="modal = false">
-      <div class="modal">
+      <form class="modal" @submit.prevent="sauvegarder" novalidate>
         <div class="modal-header">
           <h3 class="modal-title">{{ form.id ? 'Modifier le fournisseur' : 'Nouveau fournisseur' }}</h3>
-          <button class="modal-close" @click="modal = false">✕</button>
+          <button type="button" class="modal-close" aria-label="Fermer" @click="modal = false"><Icone nom="fermer" /></button>
         </div>
         <div class="modal-body">
           <div class="form-row">
             <div class="form-group">
-              <label class="form-label">Nom *</label>
-              <input class="form-input" v-model="form.nom" placeholder="Ex: Fournitures Pro" />
+              <label class="form-label" for="four-nom">Nom *</label>
+              <input id="four-nom" class="form-input" v-model="form.nom" placeholder="Ex : Fournitures Pro" />
             </div>
             <div class="form-group">
-              <label class="form-label">Téléphone</label>
-              <input class="form-input" v-model="form.telephone" placeholder="01 23 45 67 89" />
+              <label class="form-label" for="four-contact">Contact principal</label>
+              <input id="four-contact" class="form-input" v-model="form.contactPrincipal" placeholder="Marie Durand" />
             </div>
           </div>
           <div class="form-row">
             <div class="form-group">
-              <label class="form-label">Email</label>
-              <input class="form-input" v-model="form.email" placeholder="contact@fournisseur.fr" />
+              <label class="form-label" for="four-tel">Téléphone</label>
+              <input id="four-tel" class="form-input" type="tel" v-model="form.telephone" placeholder="01 23 45 67 89" />
             </div>
             <div class="form-group">
-              <label class="form-label">Contact principal</label>
-              <input class="form-input" v-model="form.contactPrincipal" placeholder="Marie Durand" />
+              <label class="form-label" for="four-email">E-mail</label>
+              <input id="four-email" class="form-input" type="email" v-model="form.email" placeholder="contact@fournisseur.fr" />
             </div>
           </div>
-          <label class="form-check">
-            <input type="checkbox" v-model="form.actif" />
-            <span>Fournisseur actif</span>
-          </label>
           <div class="form-error" v-if="erreur">{{ erreur }}</div>
         </div>
         <div class="modal-footer">
-          <button class="btn btn-outline" @click="modal = false">Annuler</button>
-          <button class="btn btn-primary" @click="sauvegarder">Sauvegarder</button>
+          <button type="button" class="btn btn-outline" @click="modal = false">Annuler</button>
+          <button type="submit" class="btn btn-primary" :disabled="envoi">Enregistrer</button>
         </div>
-      </div>
+      </form>
     </div>
 
     <ConfirmModal
-      v-if="confirm.visible"
-      titre="Désactiver le fournisseur"
-      :message="`Voulez-vous désactiver « ${confirm.cible?.nom} » ? Il sera masqué des listes actives.`"
+      v-if="aDesactiver"
+      :titre="`Désactiver ${aDesactiver.nom} ?`"
+      message="Le fournisseur disparaîtra des listes. Ses livraisons passées sont conservées."
       type="warning"
       label-confirmer="Désactiver"
-      @confirmer="confirmerDesactivation"
-      @annuler="confirm.visible = false"
+      @confirmer="desactiver"
+      @annuler="aDesactiver = null"
     />
 
-    <!-- Panneau historique livraisons -->
-    <div class="modal-overlay" v-if="historiqueModal" @click.self="historiqueModal = false">
-      <div class="modal" style="max-width:700px;">
+    <div class="modal-overlay" v-if="livraisonsDe" @click.self="livraisonsDe = null">
+      <div class="modal fenetre-livraisons">
         <div class="modal-header">
-          <h3 class="modal-title">Livraisons — {{ fournisseurCourant?.nom }}</h3>
-          <button class="modal-close" @click="historiqueModal = false">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
-          </button>
+          <h3 class="modal-title">Livraisons de {{ livraisonsDe.nom }}</h3>
+          <button class="modal-close" aria-label="Fermer" @click="livraisonsDe = null"><Icone nom="fermer" /></button>
         </div>
-        <div class="modal-body">
-          <div v-if="chargementLivraisons" style="text-align:center;padding:24px;color:var(--gray-400);">Chargement...</div>
-          <div v-else-if="livraisons.length === 0" style="text-align:center;padding:24px;color:var(--gray-400);">Aucune livraison enregistrée.</div>
-          <div class="table-wrap" v-else>
-            <table>
-              <thead>
-                <tr><th>#</th><th>Entrepôt</th><th>Zone</th><th>Statut</th><th>Date</th><th>Lignes</th></tr>
-              </thead>
-              <tbody>
-                <tr v-for="b in livraisons" :key="b.id">
-                  <td><code style="font-size:.78rem;">{{ b.id }}</code></td>
-                  <td>{{ b.entrepotNom }}</td>
-                  <td>{{ b.zoneNom || '—' }}</td>
-                  <td><span class="badge" :class="b.statut === 'VALIDE' ? 'badge-success' : 'badge-warning'">{{ b.statut }}</span></td>
-                  <td>{{ formaterDate(b.date) }}</td>
-                  <td>{{ b.lignes?.length ?? 0 }}</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
+        <EtatListe v-if="!livraisons.length" :chargement="chargementLivraisons" :erreur="erreurLivraisons" icone="reception"
+                   titre="Aucune livraison" texte="Les bons de réception de ce fournisseur apparaîtront ici."
+                   @reessayer="voirLivraisons(livraisonsDe)" />
+        <ul v-else class="livraisons">
+          <li v-for="b in livraisons" :key="b.id">
+            <div>
+              <strong>Bon n° {{ b.id }}</strong>
+              <small>{{ b.entrepotNom }}<template v-if="b.zoneNom"> · {{ b.zoneNom }}</template></small>
+            </div>
+            <div class="livraison-fin">
+              <span class="etiquette" :class="b.statut === 'VALIDE' ? 'vert' : 'orange'">{{ b.statut === 'VALIDE' ? 'Validé' : 'Brouillon' }}</span>
+              <small>{{ b.lignes?.length || 0 }} {{ b.lignes?.length > 1 ? 'produits' : 'produit' }} · {{ formaterDate(b.date) }}</small>
+            </div>
+          </li>
+        </ul>
         <div class="modal-footer">
-          <button class="btn btn-outline" @click="historiqueModal = false">Fermer</button>
+          <button class="btn btn-outline" @click="livraisonsDe = null">Fermer</button>
         </div>
       </div>
     </div>
@@ -145,83 +136,108 @@
 
 <script>
 import { fournisseurApi } from '../services/api.js'
-import ConfirmModal from '../components/ConfirmModal.vue'
 import { authStore } from '../services/authStore.js'
+import ConfirmModal from '../components/ConfirmModal.vue'
+import EtatListe from '../components/EtatListe.vue'
+import Icone from '../components/Icone.vue'
+import ResumeCartes from '../components/ResumeCartes.vue'
+import ToastErreur from '../components/ToastErreur.vue'
 
 export default {
   name: 'FournisseursPage',
-  components: { ConfirmModal },
+  components: { ConfirmModal, EtatListe, Icone, ResumeCartes, ToastErreur },
   data() {
     return {
-      liste: [], recherche: '', chargement: true,
-      modal: false, erreur: '', confirm: { visible: false, cible: null },
-      form: { id: null, nom: '', telephone: '', email: '', contactPrincipal: '', actif: true },
-      historiqueModal: false, fournisseurCourant: null, livraisons: [], chargementLivraisons: false
+      liste: [], chargement: true, erreurListe: false, recherche: '', filtre: 'tous', toast: '',
+      modal: false, erreur: '', envoi: false, aDesactiver: null, form: {},
+      livraisonsDe: null, livraisons: [], chargementLivraisons: false, erreurLivraisons: false
     }
   },
   computed: {
-    listeFiltree() {
-      const q = this.recherche.toLowerCase()
-      if (!q) return this.liste
-      return this.liste.filter(f =>
-        f.nom?.toLowerCase().includes(q) ||
-        f.telephone?.toLowerCase().includes(q) ||
-        f.email?.toLowerCase().includes(q) ||
-        f.contactPrincipal?.toLowerCase().includes(q)
-      )
+    peutEcrire() { return authStore.aUnRole('ADMIN', 'GESTIONNAIRE') },
+    cartes() {
+      return [
+        { cle: 'tous',      libelle: 'Fournisseurs',       valeur: this.liste.length,                           icone: 'camion',    ton: 'bleu' },
+        { cle: 'telephone', libelle: 'Téléphone manquant', valeur: this.liste.filter(f => !f.telephone).length, icone: 'telephone', ton: 'orange' },
+        { cle: 'email',     libelle: 'E-mail manquant',    valeur: this.liste.filter(f => !f.email).length,     icone: 'enveloppe', ton: 'orange' }
+      ]
     },
-    peutEcrire() {
-      return authStore.aUnRole('ADMIN', 'GESTIONNAIRE')
+    listeFiltree() {
+      const q = this.recherche.trim().toLowerCase()
+      return this.liste.filter(f =>
+        (this.filtre === 'tous' || !f[this.filtre]) &&
+        (!q || [f.nom, f.telephone, f.email, f.contactPrincipal].some(v => v?.toLowerCase().includes(q)))
+      )
     }
   },
-  async mounted() { await this.charger() },
+  mounted() { this.charger() },
   methods: {
+    effacerFiltres() {
+      this.recherche = ''
+      this.filtre = 'tous'
+    },
     async charger() {
       this.chargement = true
-      try { const res = await fournisseurApi.findAll(); this.liste = res.data } finally { this.chargement = false }
+      this.erreurListe = false
+      try { this.liste = (await fournisseurApi.findAll()).data }
+      catch { this.erreurListe = true }
+      finally { this.chargement = false }
     },
     ouvrirModal(f = null) {
-      this.form = f ? { ...f } : { id: null, nom: '', telephone: '', email: '', contactPrincipal: '', actif: true }
       this.erreur = ''
+      this.form = f ? { ...f } : { id: null, nom: '', telephone: '', email: '', contactPrincipal: '', actif: true }
       this.modal = true
     },
     async sauvegarder() {
+      if (!this.form.nom?.trim()) { this.erreur = 'Le nom est obligatoire.'; return }
       this.erreur = ''
+      this.envoi = true
       try {
-        if (!this.form.nom?.trim()) throw new Error('Le nom est requis.')
         if (this.form.id) await fournisseurApi.modifier(this.form.id, this.form)
         else await fournisseurApi.creer(this.form)
         this.modal = false
         await this.charger()
       } catch (e) {
-        this.erreur = e.response?.data?.message || e.message || 'Impossible de sauvegarder.'
+        const data = e.response?.data
+        this.erreur = data?.erreurs ? Object.values(data.erreurs).join(' ') : data?.message || "Impossible d'enregistrer le fournisseur."
+      } finally { this.envoi = false }
+    },
+    async desactiver() {
+      const fournisseur = this.aDesactiver
+      this.aDesactiver = null
+      try {
+        await fournisseurApi.desactiver(fournisseur.id)
+        await this.charger()
+      } catch (e) {
+        this.toast = e.response?.data?.message || 'Impossible de désactiver le fournisseur.'
       }
     },
-    demanderDesactivation(f) {
-      this.confirm = { visible: true, cible: f }
-    },
-    async confirmerDesactivation() {
-      await fournisseurApi.desactiver(this.confirm.cible.id)
-      this.confirm = { visible: false, cible: null }
-      await this.charger()
-    },
     async voirLivraisons(f) {
-      this.fournisseurCourant = f
+      this.livraisonsDe = f
       this.livraisons = []
-      this.historiqueModal = true
+      this.erreurLivraisons = false
       this.chargementLivraisons = true
-      try { const res = await fournisseurApi.livraisons(f.id); this.livraisons = res.data }
+      try { this.livraisons = (await fournisseurApi.livraisons(f.id)).data }
+      catch { this.erreurLivraisons = true }
       finally { this.chargementLivraisons = false }
     },
     formaterDate(date) {
       if (!date) return '—'
       const d = new Date(date)
-      return isNaN(d) ? '—' : d.toLocaleString('fr-FR', { day: '2-digit', month: '2-digit', year: 'numeric' })
+      return isNaN(d) ? '—' : d.toLocaleString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' })
     }
   }
 }
 </script>
 
 <style scoped>
-.empty-state { text-align:center;padding:32px;color:var(--gray-400); }
+.lien { color: var(--blue-dark); text-decoration: none; }
+.lien:hover { text-decoration: underline; }
+.fenetre-livraisons { max-width: 600px; }
+.livraisons { list-style: none; padding: 14px 24px; }
+.livraisons li { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 16px; padding: 14px 0; font-size: .92rem; color: var(--gray-900); }
+.livraisons li + li { border-top: 1px solid var(--gray-200); }
+.livraisons small { display: block; margin-top: 2px; font-size: .85rem; color: var(--gray-500); }
+.livraison-fin { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
+.livraison-fin small { margin: 0; }
 </style>

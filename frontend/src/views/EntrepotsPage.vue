@@ -1,143 +1,110 @@
 <template>
   <div>
-    <div class="page-header">
-      <h1 class="page-title">Entrepôts</h1>
-      <p class="page-subtitle">Gestion des entrepôts — Module 2</p>
-    </div>
+    <header class="entete-page">
+      <div>
+        <h1 class="page-title">Entrepôts</h1>
+        <p class="page-subtitle">Vos lieux de stockage et la place qu'il y reste.</p>
+      </div>
+      <button v-if="peutEcrire" class="btn btn-primary" @click="ouvrirModal()"><Icone nom="plus" :taille="16" /> Nouvel entrepôt</button>
+    </header>
 
-    <div class="card">
-      <div class="toolbar">
-        <div class="search-box">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
-            <circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="1.8"/>
-            <path d="M20 20l-3-3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
-          </svg>
-          <input v-model="recherche" placeholder="Rechercher un entrepôt..." />
-        </div>
-        <!-- Bouton création réservé à l'ADMIN uniquement -->
-        <button v-if="peutCreer" class="btn btn-primary" @click="ouvrirModal()">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
-            <path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
-          </svg>
-          Nouvel entrepôt
-        </button>
+    <ToastErreur :message="toast" @fermer="toast = ''" />
+
+    <ResumeCartes v-if="liste.length" v-model="filtre" :cartes="cartes" />
+
+    <section class="card liste">
+      <div v-if="liste.length" class="liste-outils">
+        <label class="champ-recherche">
+          <Icone nom="recherche" :taille="17" />
+          <input v-model="recherche" type="search" aria-label="Rechercher" placeholder="Nom, adresse, responsable…" />
+        </label>
+        <span class="liste-compte">{{ listeFiltree.length }} sur {{ liste.length }}</span>
       </div>
 
-      <div class="table-wrap">
-        <table>
+      <div v-if="listeFiltree.length" class="table-wrap">
+        <table class="tableau-liste">
           <thead>
-            <tr>
-              <th>Nom</th><th>Adresse</th><th>Responsable</th>
-              <th>Capacité totale</th><th>Occupation</th><th>Statut</th>
-              <th v-if="peutEcrire || peutSupprimer" style="text-align:right;">Actions</th>
-            </tr>
+            <tr><th>Entrepôt</th><th>Responsable</th><th>Occupation</th><th v-if="peutEcrire"></th></tr>
           </thead>
           <tbody>
-            <tr v-if="chargement">
-              <td colspan="6" style="text-align:center;padding:32px;color:var(--gray-400);">Chargement...</td>
-            </tr>
-            <tr v-else-if="listeFiltree.length === 0">
-              <td colspan="6" style="text-align:center;padding:32px;color:var(--gray-400);">Aucun entrepôt trouvé.</td>
-            </tr>
             <tr v-for="e in listeFiltree" :key="e.id">
-              <td><span style="font-weight:600;color:var(--gray-900);">{{ e.nom }}</span></td>
-              <td style="color:var(--gray-500);font-size:.82rem;">{{ e.adresse }}</td>
-              <td>{{ e.responsable || '—' }}</td>
-              <td style="font-size:.82rem;color:var(--gray-500);">{{ e.capaciteUtilisee ?? 0 }} / {{ e.capaciteTotale ?? '∞' }}</td>
-              <td style="min-width:160px;">
-                <div style="display:flex;align-items:center;gap:8px;">
-                  <div class="progress-bar">
-                    <div class="progress-fill"
-                      :class="e.tauxOccupation < 50 ? 'progress-low' : e.tauxOccupation < 80 ? 'progress-mid' : 'progress-high'"
-                      :style="{ width: e.tauxOccupation + '%' }">
-                    </div>
+              <td class="principal">
+                <div class="identite">
+                  <span class="identite-icone"><Icone nom="entrepot" :taille="20" /></span>
+                  <div>
+                    <span class="fort">{{ e.nom }}</span>
+                    <span class="discret">{{ e.adresse }}</span>
                   </div>
-                  <span style="font-size:.78rem;color:var(--gray-500);min-width:32px;">{{ e.tauxOccupation }}%</span>
                 </div>
               </td>
-              <td>
-                <span class="badge" :class="e.actif ? 'badge-success' : 'badge-danger'">
-                  {{ e.actif ? 'Actif' : 'Inactif' }}
-                </span>
+              <td data-titre="Responsable">{{ e.responsable || '—' }}</td>
+              <td data-titre="Occupation">
+                <div v-if="e.capaciteTotale" class="occupation">
+                  <strong>{{ e.tauxOccupation }} %</strong>
+                  <span class="discret">{{ nombre(e.capaciteUtilisee) }} sur {{ nombre(e.capaciteTotale) }}</span>
+                  <div class="progress-bar"><div class="progress-fill" :class="niveau(e)" :style="{ width: Math.min(e.tauxOccupation, 100) + '%' }"></div></div>
+                </div>
+                <span v-else class="discret">Capacité non renseignée</span>
               </td>
-              <td v-if="peutEcrire || peutSupprimer" style="text-align:right;">
-                <div style="display:flex;gap:6px;justify-content:flex-end;">
-                  <!-- Éditer : ADMIN + GESTIONNAIRE -->
-                  <button v-if="peutEcrire" class="btn btn-outline btn-sm" @click="ouvrirModal(e)">
-                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none">
-                      <path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7" stroke="currentColor" stroke-width="1.8"/>
-                      <path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z" stroke="currentColor" stroke-width="1.8"/>
-                    </svg>
-                    Éditer
-                  </button>
-                  <!-- Désactiver : ADMIN seulement -->
-                  <button v-if="peutSupprimer && e.actif" class="btn btn-danger btn-sm" @click="demanderDesactivation(e)">
-                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none">
-                      <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.8"/>
-                      <path d="M15 9l-6 6M9 9l6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
-                    </svg>
-                    Désactiver
-                  </button>
+              <td v-if="peutEcrire" class="commandes">
+                <div class="actions-ligne">
+                  <button class="bouton-icone" title="Modifier" :aria-label="`Modifier ${e.nom}`" @click="ouvrirModal(e)"><Icone nom="modifier" /></button>
+                  <button class="bouton-icone danger" title="Désactiver" :aria-label="`Désactiver ${e.nom}`" @click="aDesactiver = e"><Icone nom="desactiver" /></button>
                 </div>
               </td>
             </tr>
           </tbody>
         </table>
       </div>
-    </div>
+      <EtatListe v-else :chargement="chargement" :erreur="erreurListe" :filtree="liste.length > 0" icone="entrepot"
+                 titre="Aucun entrepôt" texte="Créez votre premier entrepôt pour commencer à y ranger des produits."
+                 @reessayer="charger" @effacer="effacerFiltres">
+        <button v-if="peutEcrire" class="btn btn-primary" @click="ouvrirModal()">Nouvel entrepôt</button>
+      </EtatListe>
+    </section>
 
-    <!-- Modal formulaire -->
     <div class="modal-overlay" v-if="modal" @click.self="modal = false">
-      <div class="modal">
+      <form class="modal" @submit.prevent="sauvegarder" novalidate>
         <div class="modal-header">
-          <h3 class="modal-title">{{ form.id ? 'Modifier l\'entrepôt' : 'Nouvel entrepôt' }}</h3>
-          <button class="modal-close" @click="modal = false">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
-              <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
-            </svg>
-          </button>
+          <h3 class="modal-title">{{ form.id ? "Modifier l'entrepôt" : 'Nouvel entrepôt' }}</h3>
+          <button type="button" class="modal-close" aria-label="Fermer" @click="modal = false"><Icone nom="fermer" /></button>
         </div>
         <div class="modal-body">
           <div class="form-group">
-            <label class="form-label">Nom *</label>
-            <input class="form-input" v-model="form.nom" placeholder="ex: ENT-Paris" />
+            <label class="form-label" for="ent-nom">Nom *</label>
+            <input id="ent-nom" class="form-input" v-model="form.nom" placeholder="Ex : ENT-Paris" />
           </div>
           <div class="form-group">
-            <label class="form-label">Adresse *</label>
-            <input class="form-input" v-model="form.adresse" placeholder="12 Rue de la Logistique, Paris" />
-          </div>
-          <div class="form-group">
-            <label class="form-label">Responsable</label>
-            <input class="form-input" v-model="form.responsable" placeholder="Jean Dupont" />
+            <label class="form-label" for="ent-adresse">Adresse *</label>
+            <input id="ent-adresse" class="form-input" v-model="form.adresse" placeholder="12 rue de la Logistique, Paris" />
           </div>
           <div class="form-row">
             <div class="form-group">
-              <label class="form-label">Capacité totale</label>
-              <input class="form-input" type="number" v-model.number="form.capaciteTotale" min="0" />
+              <label class="form-label" for="ent-responsable">Responsable</label>
+              <input id="ent-responsable" class="form-input" v-model="form.responsable" placeholder="Jean Dupont" />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="ent-capacite">Capacité totale</label>
+              <input id="ent-capacite" class="form-input" type="number" inputmode="numeric" min="0" v-model.number="form.capaciteTotale" />
             </div>
           </div>
-          <label class="form-check">
-            <input type="checkbox" v-model="form.actif" />
-            <span>Entrepôt actif</span>
-          </label>
           <div class="form-error" v-if="erreur">{{ erreur }}</div>
         </div>
         <div class="modal-footer">
-          <button class="btn btn-outline" @click="modal = false">Annuler</button>
-          <button class="btn btn-primary" @click="sauvegarder">Sauvegarder</button>
+          <button type="button" class="btn btn-outline" @click="modal = false">Annuler</button>
+          <button type="submit" class="btn btn-primary" :disabled="envoi">Enregistrer</button>
         </div>
-      </div>
+      </form>
     </div>
 
-    <!-- Modale de confirmation désactivation -->
     <ConfirmModal
-      v-if="confirm.visible"
-      titre="Désactiver l'entrepôt"
-      :message="`Voulez-vous désactiver « ${confirm.cible?.nom} » ? Il ne sera plus visible dans les listes actives.`"
+      v-if="aDesactiver"
+      :titre="`Désactiver ${aDesactiver.nom} ?`"
+      message="L'entrepôt disparaîtra des listes. Son historique est conservé."
       type="warning"
       label-confirmer="Désactiver"
-      @confirmer="confirmerDesactivation"
-      @annuler="confirm.visible = false"
+      @confirmer="desactiver"
+      @annuler="aDesactiver = null"
     />
   </div>
 </template>
@@ -146,65 +113,93 @@
 import { entrepotApi } from '../services/api.js'
 import { authStore } from '../services/authStore.js'
 import ConfirmModal from '../components/ConfirmModal.vue'
+import EtatListe from '../components/EtatListe.vue'
+import Icone from '../components/Icone.vue'
+import ResumeCartes from '../components/ResumeCartes.vue'
+import ToastErreur from '../components/ToastErreur.vue'
 
 export default {
   name: 'EntrepotsPage',
-  components: { ConfirmModal },
+  components: { ConfirmModal, EtatListe, Icone, ResumeCartes, ToastErreur },
   data() {
     return {
-      liste: [], chargement: true, modal: false, erreur: '', recherche: '',
-      confirm: { visible: false, cible: null },
-      form: { id: null, nom: '', adresse: '', responsable: '', capaciteTotale: 0, actif: true }
+      liste: [], chargement: true, erreurListe: false, recherche: '', filtre: 'tous', toast: '',
+      modal: false, erreur: '', envoi: false, aDesactiver: null,
+      form: {}
     }
   },
   computed: {
-    // ADMIN peut tout, GESTIONNAIRE peut modifier seulement (pas créer)
-    peutEcrire()    { return authStore.aUnRole('ADMIN', 'GESTIONNAIRE') },
-    peutCreer()     { return authStore.aRole('ADMIN') },
-    // Seul ADMIN peut désactiver
-    peutSupprimer() { return authStore.aRole('ADMIN') },
+    // Le serveur réserve la création, la modification et la désactivation à l'administrateur
+    peutEcrire() { return authStore.aRole('ADMIN') },
+    cartes() {
+      return [
+        { cle: 'tous',     libelle: 'Entrepôts',            valeur: this.liste.length,                      icone: 'entrepot',  ton: 'bleu' },
+        { cle: 'pleins',   libelle: 'Presque pleins',       valeur: this.liste.filter(this.estPlein).length, icone: 'attention', ton: 'rouge' },
+        { cle: 'capacite', libelle: 'Capacité à compléter', valeur: this.liste.filter(e => !e.capaciteTotale).length, icone: 'reglages', ton: 'orange' }
+      ]
+    },
     listeFiltree() {
-      const q = this.recherche.toLowerCase()
-      if (!q) return this.liste
+      const q = this.recherche.trim().toLowerCase()
       return this.liste.filter(e =>
-        e.nom?.toLowerCase().includes(q) ||
-        e.adresse?.toLowerCase().includes(q) ||
-        e.responsable?.toLowerCase().includes(q)
+        (this.filtre === 'tous' || (this.filtre === 'pleins' ? this.estPlein(e) : !e.capaciteTotale)) &&
+        (!q || [e.nom, e.adresse, e.responsable].some(v => v?.toLowerCase().includes(q)))
       )
     }
   },
-  async mounted() { await this.charger() },
+  mounted() { this.charger() },
   methods: {
+    nombre(v) { return (v || 0).toLocaleString('fr-FR') },
+    estPlein(e) { return !!e.capaciteTotale && e.tauxOccupation >= 80 },
+    niveau(e) { return this.estPlein(e) ? 'progress-high' : e.tauxOccupation >= 50 ? 'progress-mid' : 'progress-low' },
+    effacerFiltres() {
+      this.recherche = ''
+      this.filtre = 'tous'
+    },
     async charger() {
       this.chargement = true
-      try { const r = await entrepotApi.findAll(); this.liste = r.data }
+      this.erreurListe = false
+      try { this.liste = (await entrepotApi.findAll()).data }
+      catch { this.erreurListe = true }
       finally { this.chargement = false }
     },
     ouvrirModal(e = null) {
       this.erreur = ''
-      this.form = e ? { ...e } : { id: null, nom: '', adresse: '', responsable: '', capaciteTotale: 0, actif: true }
+      this.form = e ? { ...e } : { id: null, nom: '', adresse: '', responsable: '', capaciteTotale: null, actif: true }
       this.modal = true
     },
     async sauvegarder() {
+      if (!this.form.nom?.trim())     { this.erreur = 'Le nom est obligatoire.'; return }
+      if (!this.form.adresse?.trim()) { this.erreur = "L'adresse est obligatoire."; return }
       this.erreur = ''
+      this.envoi = true
+      const dto = { ...this.form, capaciteTotale: this.form.capaciteTotale || 0 }
       try {
-        if (this.form.id) await entrepotApi.modifier(this.form.id, this.form)
-        else await entrepotApi.creer(this.form)
+        if (dto.id) await entrepotApi.modifier(dto.id, dto)
+        else await entrepotApi.creer(dto)
         this.modal = false
-        this.charger()
+        await this.charger()
       } catch (e) {
-        this.erreur = e.response?.data?.message || 'Erreur lors de la sauvegarde.'
+        const data = e.response?.data
+        this.erreur = data?.erreurs ? Object.values(data.erreurs).join(' ') : data?.message || "Impossible d'enregistrer l'entrepôt."
+      } finally { this.envoi = false }
+    },
+    async desactiver() {
+      const entrepot = this.aDesactiver
+      this.aDesactiver = null
+      try {
+        await entrepotApi.desactiver(entrepot.id)
+        await this.charger()
+      } catch (e) {
+        this.toast = e.response?.data?.message || "Impossible de désactiver l'entrepôt."
       }
-    },
-    // Ouvre la modale de confirmation
-    demanderDesactivation(e) {
-      this.confirm = { visible: true, cible: e }
-    },
-    async confirmerDesactivation() {
-      await entrepotApi.desactiver(this.confirm.cible.id)
-      this.confirm = { visible: false, cible: null }
-      this.charger()
     }
   }
 }
 </script>
+
+<style scoped>
+.occupation { width: 210px; display: grid; grid-template-columns: auto 1fr; align-items: baseline; gap: 6px 10px; text-align: left; }
+.occupation strong { color: var(--gray-900); }
+.occupation .discret { margin: 0; text-align: right; }
+.occupation .progress-bar { grid-column: 1 / -1; height: 7px; }
+</style>

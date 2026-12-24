@@ -15,7 +15,7 @@
 .tableau-liste thead th { padding: 11px 20px; font-size: .84rem; text-transform: none; letter-spacing: 0; border-top: 1px solid var(--gray-200); }
 .tableau-liste tbody td { padding: 14px 20px; font-size: .92rem; }
 .tableau-liste td[data-titre="Date"] { white-space: nowrap; }
-@media (min-width: 768px) { .tableau-liste td[data-titre="Où"] { min-width: 150px; } }
+.tableau-liste td[data-titre="Où"] { min-width: 150px; }
 .tableau-liste .droite { text-align: right; }
 .tableau-liste td.droite { font-variant-numeric: tabular-nums; }
 .tableau-liste .fort { font-weight: 600; color: var(--gray-900); }
@@ -55,19 +55,34 @@
 .note-champ { margin-top: 5px; font-size: .82rem; color: var(--gray-500); }
 .note-champ.rouge { color: #b91c1c; font-weight: 600; }
 
-/* Sur téléphone, chaque ligne du tableau devient une fiche */
+/* Quand la place manque (téléphone, tablette, petite fenêtre), chaque ligne du tableau devient une fiche.
+   On mesure la largeur de la liste et non celle de l'écran : le menu de gauche en prend une partie. */
+.liste, .liste-modale { container-type: inline-size; }
+@container (max-width: 860px) {
+  .tableau-liste, .tableau-liste tbody { display: block; }
+  .tableau-liste thead { display: none; }
+  .tableau-liste tbody tr { display: block; min-width: 0; padding: 14px; border-top: 1px solid var(--gray-200); border-bottom: none !important; }
+  .tableau-liste tbody td, .tableau-liste .droite { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 5px 0; text-align: right; overflow-wrap: anywhere; }
+  .tableau-liste tbody td[data-titre]::before { content: attr(data-titre); flex-shrink: 0; font-size: .87rem; font-weight: 400; color: var(--gray-500); text-align: left; }
+  .tableau-liste tbody td.principal { text-align: left; padding-bottom: 9px; }
+  .tableau-liste tbody td.commandes { justify-content: flex-end; padding-top: 9px; }
+  .tableau-liste .actions-ligne { flex-wrap: wrap; }
+}
+@container (min-width: 600px) and (max-width: 860px) {
+  .tableau-liste tbody { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .tableau-liste tbody tr { padding: 16px 20px; }
+  .tableau-liste tbody tr:nth-child(odd) { border-right: 1px solid var(--gray-200); }
+}
+
 @media (max-width: 767px) {
   .entete-page .btn { flex: 1; justify-content: center; }
   .liste-outils { padding: 14px; }
   .liste-outils .champ-recherche { flex-basis: 100%; max-width: none; }
   .liste-outils select { flex: 1; min-width: 0; }
-  .tableau-liste, .tableau-liste tbody { display: block; }
-  .tableau-liste thead { display: none; }
-  .tableau-liste tbody tr { display: block; padding: 14px; border-top: 1px solid var(--gray-200); border-bottom: none !important; }
-  .tableau-liste tbody td, .tableau-liste .droite { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 5px 0; text-align: right; }
-  .tableau-liste tbody td[data-titre]::before { content: attr(data-titre); font-size: .87rem; font-weight: 400; color: var(--gray-500); text-align: left; }
-  .tableau-liste tbody td.principal { text-align: left; padding-bottom: 9px; }
-  .tableau-liste tbody td.commandes { justify-content: flex-end; padding-top: 9px; }
   .ligne-bon { grid-template-columns: 1fr 1fr 38px; }
   .ligne-bon .form-group:first-child { grid-column: 1 / -1; }
+  .bouton-icone { width: 44px; height: 44px; }
+  /* En dessous de 16px, l'iPhone zoome tout seul quand on touche un champ */
+  .champ-recherche input, .liste-outils select, .modal .form-input, .modal .form-select { font-size: 16px; }
+  .modal .modal-footer .btn { flex: 1; justify-content: center; padding: 13px 12px; }
 }
