@@ -37,11 +37,12 @@
           <p class="valeur-libelle">Valeur totale du stock</p>
           <p class="valeur-montant">{{ montant(kpis.valeurTotaleStock) }}</p>
           <p class="valeur-note">Au prix d'achat des produits</p>
-          <dl class="valeur-details">
-            <div><dt>Unités en stock</dt><dd>{{ nombre(totalUnites) }}</dd></div>
-            <div><dt>Produits</dt><dd>{{ nombre(kpis.nbProduits) }}</dd></div>
-            <div><dt>Entrepôts actifs</dt><dd>{{ nombre(kpis.nbEntrepots) }}</dd></div>
-          </dl>
+          <div class="indicateurs">
+            <router-link v-for="i in indicateurs" :key="i.libelle" :to="i.lien" class="indicateur">
+              <span class="indicateur-icone"><Icone :nom="i.icone" :taille="22" /></span>
+              <span class="indicateur-texte"><strong>{{ nombre(i.valeur) }}</strong><small>{{ i.libelle }}</small></span>
+            </router-link>
+          </div>
         </div>
       </section>
 
@@ -186,6 +187,7 @@
 import { dashboardApi, mouvementStockApi } from '../services/api.js'
 import { authStore } from '../services/authStore.js'
 import SceneEntrepot from '../components/SceneEntrepot.vue'
+import Icone from '../components/Icone.vue'
 
 const SENS = {
   ENTREE: { nom: 'Entrée', signe: '+', classe: 'sens-entree', icone: 'M12 4v14M6 12l6 6 6-6' },
@@ -194,7 +196,7 @@ const SENS = {
 
 export default {
   name: 'TableauDeBord',
-  components: { SceneEntrepot },
+  components: { SceneEntrepot, Icone },
   data() {
     return { auth: authStore, chargement: true, erreur: '', erreurMouvements: false, vueTableau: false, kpis: null, mouvements: [] }
   },
@@ -206,6 +208,13 @@ export default {
     alertes() { return this.kpis.alertesActives || [] },
     entrepots() { return [...(this.kpis.repartitionEntrepots || [])].sort((a, b) => b.quantite - a.quantite) },
     totalUnites() { return this.entrepots.reduce((s, e) => s + e.quantite, 0) },
+    indicateurs() {
+      return [
+        { libelle: 'Unités en stock', valeur: this.totalUnites, icone: 'piles', lien: '/stocks' },
+        { libelle: 'Produits', valeur: this.kpis.nbProduits, icone: 'carton', lien: '/produits' },
+        { libelle: 'Entrepôts actifs', valeur: this.kpis.nbEntrepots, icone: 'entrepot', lien: '/entrepots' }
+      ]
+    },
     taches() {
       const k = this.kpis
       return [
@@ -291,14 +300,19 @@ ul { list-style: none; padding: 0; margin: 0; }
 
 /* Valeur du stock */
 .valeur { position: relative; overflow: hidden; min-height: 290px; border-radius: var(--radius-lg); color: #fff; background: linear-gradient(120deg, #1e3a5f 0%, #14305a 50%, #0d1f3d 100%); }
-.valeur-scene { position: absolute; right: -9%; top: 2%; width: 62%; }
+.valeur-scene { position: absolute; right: -7%; top: -14%; width: 58%; }
 .valeur-contenu { position: relative; height: 100%; padding: 28px 30px; display: flex; flex-direction: column; }
 .valeur-libelle { font-size: 1rem; font-weight: 600; color: #d5e2f5; }
 .valeur-montant { font-size: clamp(2.5rem, 4.2vw, 3.9rem); font-weight: 700; letter-spacing: -.04em; line-height: 1.12; margin-top: 6px; }
 .valeur-note { font-size: .87rem; color: #b4c8e6; margin-top: 4px; }
-.valeur-details { display: flex; flex-wrap: wrap; gap: 16px 36px; margin: auto 0 0; padding-top: 24px; }
-.valeur-details dt { font-size: .85rem; color: #b4c8e6; }
-.valeur-details dd { margin: 0; font-size: 1.45rem; font-weight: 700; letter-spacing: -.02em; }
+.indicateurs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: auto; padding-top: 26px; }
+.indicateur { display: flex; align-items: center; gap: 13px; padding: 13px 15px; border-radius: 12px; color: #fff; text-decoration: none; background: rgba(20, 44, 84, .82); border: 1px solid rgba(160, 195, 245, .24); transition: background .15s, border-color .15s; }
+.indicateur:hover { background: rgba(38, 74, 132, .94); border-color: rgba(160, 195, 245, .5); }
+.indicateur:focus-visible { outline: 3px solid #93c5fd; outline-offset: 2px; }
+.indicateur-icone { width: 42px; height: 42px; border-radius: 10px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; background: rgba(147, 190, 255, .18); color: #cfe1ff; }
+.indicateur-texte { min-width: 0; }
+.indicateur-texte strong { display: block; font-size: 1.5rem; font-weight: 700; letter-spacing: -.02em; line-height: 1.15; }
+.indicateur-texte small { display: block; font-size: .84rem; line-height: 1.3; color: #c3d5f0; }
 
 /* À traiter */
 .taches { flex: 1; display: flex; flex-direction: column; justify-content: space-around; margin-top: 10px; }
@@ -390,7 +404,9 @@ i.sorties { background: var(--sorties); }
   .actions .btn { flex: 1 1 auto; justify-content: center; }
   .valeur-contenu { padding: 22px 20px; }
   .valeur-scene { width: 95%; right: -34%; top: 34%; opacity: .4; }
-  .valeur-details { gap: 14px 26px; }
+  .indicateurs { gap: 8px; }
+  .indicateur { flex-direction: column; align-items: flex-start; gap: 9px; padding: 12px; }
+  .indicateur-icone { width: 36px; height: 36px; }
   .alertes { grid-template-columns: minmax(0, 1fr); }
   .journal time { width: auto; max-width: 62px; }
 }

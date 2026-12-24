@@ -18,90 +18,12 @@
       </div>
 
       <nav class="sidebar-nav">
-        <p class="nav-section-label">Principal</p>
-        <router-link to="/tableau-de-bord" class="nav-item" @click="sidebarOuverte = false">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="8" height="8" rx="2" stroke="currentColor" stroke-width="1.8"/><rect x="13" y="3" width="8" height="8" rx="2" stroke="currentColor" stroke-width="1.8"/><rect x="3" y="13" width="8" height="8" rx="2" stroke="currentColor" stroke-width="1.8"/><rect x="13" y="13" width="8" height="8" rx="2" stroke="currentColor" stroke-width="1.8"/></svg>
-          <span>Tableau de bord</span>
-        </router-link>
-
-        <p class="nav-section-label">Gestion</p>
-        <router-link to="/entrepots" class="nav-item" @click="sidebarOuverte = false">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M3 9.5L12 4l9 5.5V20H3V9.5z" stroke="currentColor" stroke-width="1.8"/><path d="M9 21V12h6v9" stroke="currentColor" stroke-width="1.8"/></svg>
-          <span>Entrepôts</span>
-        </router-link>
-        <router-link to="/zones" class="nav-item" @click="sidebarOuverte = false">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="8" height="10" rx="1.5" stroke="currentColor" stroke-width="1.8"/><rect x="13" y="3" width="8" height="6" rx="1.5" stroke="currentColor" stroke-width="1.8"/><rect x="13" y="13" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="1.8"/><rect x="3" y="17" width="8" height="4" rx="1.5" stroke="currentColor" stroke-width="1.8"/></svg>
-          <span>Zones</span>
-        </router-link>
-        <router-link to="/produits" class="nav-item" @click="sidebarOuverte = false">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M20 7H4a1 1 0 00-1 1v10a1 1 0 001 1h16a1 1 0 001-1V8a1 1 0 00-1-1z" stroke="currentColor" stroke-width="1.8"/><path d="M16 7V5a2 2 0 00-2-2h-4a2 2 0 00-2 2v2" stroke="currentColor" stroke-width="1.8"/></svg>
-          <span>Produits</span>
-        </router-link>
-        <router-link v-if="auth.aUnRole('ADMIN','GESTIONNAIRE')" to="/categories" class="nav-item" @click="sidebarOuverte = false">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M4 6h16M4 12h16M4 18h16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
-          <span>Catégories</span>
-        </router-link>
-        <router-link to="/fournisseurs" class="nav-item" @click="sidebarOuverte = false">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M12 4a4 4 0 110 8 4 4 0 010-8z" stroke="currentColor" stroke-width="1.8"/><path d="M6 20v-2a4 4 0 014-4h4a4 4 0 014 4v2" stroke="currentColor" stroke-width="1.8"/></svg>
-          <span>Fournisseurs</span>
-        </router-link>
-        <router-link to="/stocks" class="nav-item" @click="sidebarOuverte = false">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
-          <span>Stocks</span>
-        </router-link>
-        <router-link to="/mouvements-stock" class="nav-item" @click="sidebarOuverte = false">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M5 12h14M12 5l7 7-7 7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          <span>Mouvements</span>
-        </router-link>
-        <router-link to="/bon-receptions" class="nav-item" @click="sidebarOuverte = false">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M4 6h16M4 10h16M4 14h8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
-          <span>Bons réception</span>
-        </router-link>
-        <router-link to="/bon-sorties" class="nav-item" @click="sidebarOuverte = false">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M4 6h16M4 12h16M4 18h8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M19 8v8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
-          <span>Bons sortie</span>
-        </router-link>
-        <router-link v-if="auth.aUnRole('ADMIN','GESTIONNAIRE','MAGASINIER')" to="/transferts" class="nav-item" @click="sidebarOuverte = false">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M4 12h7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M13 6l5 6-5 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M21 7v10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
-          <span>Transferts</span>
-        </router-link>
-
-        <p class="nav-section-label">Avancé</p>
-        <router-link v-if="auth.aUnRole('ADMIN','GESTIONNAIRE','MAGASINIER')" to="/emplacements" class="nav-item" @click="sidebarOuverte = false">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="7" height="7" rx="1" stroke="currentColor" stroke-width="1.8"/><rect x="14" y="3" width="7" height="7" rx="1" stroke="currentColor" stroke-width="1.8"/><rect x="3" y="14" width="7" height="7" rx="1" stroke="currentColor" stroke-width="1.8"/><rect x="14" y="14" width="7" height="7" rx="1" stroke="currentColor" stroke-width="1.8"/></svg>
-          <span>Emplacements</span>
-        </router-link>
-        <router-link v-if="auth.aUnRole('ADMIN','GESTIONNAIRE')" to="/inventaires" class="nav-item" @click="sidebarOuverte = false">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2" stroke="currentColor" stroke-width="1.8"/><rect x="9" y="3" width="6" height="4" rx="1" stroke="currentColor" stroke-width="1.8"/><path d="M9 12h6M9 16h4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
-          <span>Inventaires</span>
-        </router-link>
-        <router-link to="/alertes" class="nav-item" @click="sidebarOuverte = false">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9" stroke="currentColor" stroke-width="1.8"/><path d="M13.73 21a2 2 0 01-3.46 0" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
-          <span>Alertes</span>
-          <span v-if="nbAlertes > 0" class="badge-notif">{{ nbAlertes }}</span>
-        </router-link>
-        <router-link v-if="auth.aUnRole('ADMIN','GESTIONNAIRE','AUDITEUR')" to="/reporting" class="nav-item" @click="sidebarOuverte = false">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z" stroke="currentColor" stroke-width="1.8"/><polyline points="14 2 14 8 20 8" stroke="currentColor" stroke-width="1.8"/></svg>
-          <span>Reporting</span>
-        </router-link>
-        <router-link v-if="auth.aUnRole('ADMIN','GESTIONNAIRE')" to="/commandes-fournisseurs" class="nav-item" @click="sidebarOuverte = false">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z" stroke="currentColor" stroke-width="1.8"/><line x1="3" y1="6" x2="21" y2="6" stroke="currentColor" stroke-width="1.8"/><path d="M16 10a4 4 0 01-8 0" stroke="currentColor" stroke-width="1.8"/></svg>
-          <span>Commandes</span>
-        </router-link>
-        <router-link v-if="auth.aUnRole('ADMIN','AUDITEUR')" to="/tracabilite" class="nav-item" @click="sidebarOuverte = false">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" stroke="currentColor" stroke-width="1.8"/><path d="M9 12l2 2 4-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          <span>Traçabilité</span>
-        </router-link>
-        <router-link v-if="auth.aUnRole('ADMIN','GESTIONNAIRE','MAGASINIER')" to="/qrcode" class="nav-item" @click="sidebarOuverte = false">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="7" height="7" rx="1" stroke="currentColor" stroke-width="1.8"/><rect x="14" y="3" width="7" height="7" rx="1" stroke="currentColor" stroke-width="1.8"/><rect x="3" y="14" width="7" height="7" rx="1" stroke="currentColor" stroke-width="1.8"/><path d="M14 14h2M14 18h2M18 14h2M18 18h2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
-          <span>QR Code</span>
-        </router-link>
-
-        <template v-if="auth.aRole('ADMIN')">
-          <p class="nav-section-label">Administration</p>
-          <router-link to="/utilisateurs" class="nav-item" @click="sidebarOuverte = false">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><circle cx="9" cy="7" r="4" stroke="currentColor" stroke-width="1.8"/><path d="M3 21v-2a4 4 0 014-4h4a4 4 0 014 4v2" stroke="currentColor" stroke-width="1.8"/><path d="M16 3.13a4 4 0 010 7.75M21 21v-2a4 4 0 00-3-3.85" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
-            <span>Utilisateurs</span>
+        <template v-for="section in menu" :key="section.titre">
+          <p class="nav-section-label">{{ section.titre }}</p>
+          <router-link v-for="l in section.liens" :key="l.vers" :to="l.vers" class="nav-item" @click="sidebarOuverte = false">
+            <Icone :nom="l.icone" />
+            <span>{{ l.libelle }}</span>
+            <span v-if="l.vers === '/alertes' && nbAlertes > 0" class="badge-notif">{{ nbAlertes }}</span>
           </router-link>
         </template>
       </nav>
@@ -137,10 +59,42 @@
 import { authStore } from './services/authStore.js'
 import { alerteApi } from './services/api.js'
 import LogoMark from './components/LogoMark.vue'
+import Icone from './components/Icone.vue'
+
+// [libellé, page, icône, rôles autorisés (absent = tous)]
+const MENU = [
+  ['Principal', [
+    ['Tableau de bord', '/tableau-de-bord', 'compteur']
+  ]],
+  ['Gestion', [
+    ['Entrepôts', '/entrepots', 'entrepot'],
+    ['Zones', '/zones', 'plan'],
+    ['Produits', '/produits', 'carton'],
+    ['Catégories', '/categories', 'etiquette', ['ADMIN', 'GESTIONNAIRE']],
+    ['Fournisseurs', '/fournisseurs', 'camion'],
+    ['Stocks', '/stocks', 'piles'],
+    ['Mouvements', '/mouvements-stock', 'activite'],
+    ['Bons réception', '/bon-receptions', 'reception'],
+    ['Bons sortie', '/bon-sorties', 'envoi'],
+    ['Transferts', '/transferts', 'echange', ['ADMIN', 'GESTIONNAIRE', 'MAGASINIER']]
+  ]],
+  ['Avancé', [
+    ['Emplacements', '/emplacements', 'repere', ['ADMIN', 'GESTIONNAIRE', 'MAGASINIER']],
+    ['Inventaires', '/inventaires', 'controle', ['ADMIN', 'GESTIONNAIRE']],
+    ['Alertes', '/alertes', 'cloche'],
+    ['Reporting', '/reporting', 'graphique', ['ADMIN', 'GESTIONNAIRE', 'AUDITEUR']],
+    ['Commandes', '/commandes-fournisseurs', 'panier', ['ADMIN', 'GESTIONNAIRE']],
+    ['Traçabilité', '/tracabilite', 'historique', ['ADMIN', 'AUDITEUR']],
+    ['QR Code', '/qrcode', 'qr', ['ADMIN', 'GESTIONNAIRE', 'MAGASINIER']]
+  ]],
+  ['Administration', [
+    ['Utilisateurs', '/utilisateurs', 'utilisateurs', ['ADMIN']]
+  ]]
+]
 
 export default {
   name: 'App',
-  components: { LogoMark },
+  components: { LogoMark, Icone },
   data() {
     return { sidebarOuverte: false, auth: authStore, nbAlertes: 0, _alerteTimer: null }
   },
@@ -150,6 +104,14 @@ export default {
   },
   beforeUnmount() { clearInterval(this._alerteTimer) },
   computed: {
+    menu() {
+      return MENU.map(([titre, liens]) => ({
+        titre,
+        liens: liens
+          .filter(([, , , roles]) => !roles || authStore.aUnRole(...roles))
+          .map(([libelle, vers, icone]) => ({ libelle, vers, icone }))
+      })).filter(section => section.liens.length)
+    },
     titreRoute() {
       const titres = {
         '/tableau-de-bord': 'Tableau de bord', '/entrepots': 'Entrepôts',
@@ -227,10 +189,10 @@ button, input, select, textarea { font-family: inherit; }
 .sidebar-close { display: none; background: none; border: none; color: rgba(255,255,255,.6); cursor: pointer; padding: 4px; border-radius: var(--radius-sm); }
 .sidebar-close:hover { color: #fff; background: rgba(255,255,255,.1); }
 
-/* NAV — pas de scroll, items compacts */
+/* NAV — défile si l'écran est trop bas */
 .sidebar-nav {
   flex: 1; padding: 10px 10px;
-  overflow: hidden; /* PAS de scroll */
+  min-height: 0; overflow-y: auto; scrollbar-width: thin; scrollbar-color: rgba(255,255,255,.25) transparent;
   display: flex; flex-direction: column;
 }
 .nav-section-label {
