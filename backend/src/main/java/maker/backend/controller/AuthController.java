@@ -25,9 +25,7 @@ public class AuthController {
 
     @PostMapping("/login")
     public ResponseEntity<AuthResponse> login(@Valid @RequestBody LoginRequest req) {
-        log.info("[LOGIN] username='{}' motDePasse longueur={}",
-            req.getUsername(),
-            req.getMotDePasse() != null ? req.getMotDePasse().length() : "NULL");
+        log.info("[LOGIN] username='{}'", req.getUsername());
         return ResponseEntity.ok(authService.login(req));
     }
 

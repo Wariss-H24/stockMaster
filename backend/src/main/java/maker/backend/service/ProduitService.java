@@ -55,7 +55,7 @@ public class ProduitService {
         Produit existing = repo.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Produit introuvable : " + id));
         existing.setReference(dto.getReference());
-        existing.setCodeBarre(dto.getCodeBarre());
+        existing.setCodeBarre(ProduitMapper.normaliserCodeBarre(dto.getCodeBarre()));
         existing.setNom(dto.getNom());
         existing.setCategorie(resolveCategorie(dto.getCategorieId()));
         existing.setDescription(dto.getDescription());

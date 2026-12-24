@@ -45,10 +45,7 @@ public class UtilisateurService {
     }
 
     public UtilisateurDTO creer(UtilisateurDTO dto) {
-        log.info("[CREER] username='{}' motDePasse null={} longueur={}",
-            dto.getUsername(),
-            dto.getMotDePasse() == null,
-            dto.getMotDePasse() != null ? dto.getMotDePasse().length() : 0);
+        log.info("[CREER] username='{}'", dto.getUsername());
 
         if (dto.getMotDePasse() == null || dto.getMotDePasse().isBlank()) {
             throw new IllegalArgumentException("Le mot de passe est obligatoire");
@@ -60,7 +57,6 @@ public class UtilisateurService {
         Utilisateur u = mapper.toEntity(dto);
         // Hashage BCrypt — le mot de passe brut ne doit jamais être stocké
         String hash = passwordEncoder.encode(dto.getMotDePasse());
-        log.info("[CREER] hash généré : {}", hash.substring(0, 10) + "...");
         u.setMotDePasse(hash);
         u.setActif(true);
 

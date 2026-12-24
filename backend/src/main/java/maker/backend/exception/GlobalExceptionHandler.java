@@ -1,6 +1,7 @@
 package maker.backend.exception;
 
 import com.fasterxml.jackson.databind.exc.InvalidFormatException;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
@@ -51,6 +52,13 @@ public class GlobalExceptionHandler {
                 + "\"" + ife.getValue() + "\" n'est pas un " + ife.getTargetType().getSimpleName() + ".";
         }
         return buildResponse(HttpStatus.BAD_REQUEST, message);
+    }
+
+    // 409 : contrainte de base violée (référence ou code-barres en double, élément encore utilisé...)
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    public ResponseEntity<Map<String, Object>> handleConflit(DataIntegrityViolationException ex) {
+        return buildResponse(HttpStatus.CONFLICT,
+                "Opération impossible : cette valeur existe déjà ou l'élément est encore utilisé.");
     }
 
     private ResponseEntity<Map<String, Object>> buildResponse(HttpStatus status, String message) {

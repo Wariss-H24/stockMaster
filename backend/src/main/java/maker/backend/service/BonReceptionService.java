@@ -75,6 +75,7 @@ public class BonReceptionService {
         existing.setCommentaire(dto.getCommentaire());
         existing.setControleQualiteOk(dto.isControleQualiteOk());
         existing.getLignes().clear();
+        verifierLieu(existing);
         dto.getLignes().forEach(l -> existing.getLignes().add(toEntity(l, existing)));
         return toDTO(repo.save(existing));
     }
@@ -185,6 +186,7 @@ public class BonReceptionService {
         bon.setEmplacement(findEmplacement(dto.getEmplacementId()));
         bon.setCommentaire(dto.getCommentaire());
         bon.setControleQualiteOk(dto.isControleQualiteOk());
+        verifierLieu(bon);
         dto.getLignes().forEach(l -> bon.getLignes().add(toEntity(l, bon)));
         return bon;
     }
@@ -197,6 +199,23 @@ public class BonReceptionService {
         ligne.setQuantite(dto.getQuantite());
         ligne.setPrixAchat(dto.getPrixAchat());
         return ligne;
+    }
+
+    /** La zone doit appartenir à l'entrepôt, et l'emplacement à la zone (ou au moins à l'entrepôt). */
+    private void verifierLieu(BonReception bon) {
+        ZoneFr zone = bon.getZone();
+        if (zone != null && !zone.getEntrepot().getId().equals(bon.getEntrepot().getId())) {
+            throw new IllegalArgumentException("La zone « " + zone.getNom() + " » n'appartient pas à l'entrepôt choisi.");
+        }
+        if (bon.getEmplacement() != null) {
+            ZoneFr zoneEmplacement = bon.getEmplacement().getEtagere().getRayon().getZone();
+            boolean coherent = zone != null
+                    ? zoneEmplacement.getId().equals(zone.getId())
+                    : zoneEmplacement.getEntrepot().getId().equals(bon.getEntrepot().getId());
+            if (!coherent) {
+                throw new IllegalArgumentException("L'emplacement choisi n'appartient pas à cette zone ou à cet entrepôt.");
+            }
+        }
     }
 
     private Fournisseur findFournisseur(Long id) {

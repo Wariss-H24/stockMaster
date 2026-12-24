@@ -28,10 +28,15 @@ public class ProduitMapper {
         return dto;
     }
 
+    /** Vide → null : la contrainte d'unicité n'accepterait qu'un seul code-barres "". */
+    public static String normaliserCodeBarre(String codeBarre) {
+        return codeBarre == null || codeBarre.isBlank() ? null : codeBarre.trim();
+    }
+
     public Produit toEntity(ProduitDTO dto) {
         Produit p = new Produit();
         p.setReference(dto.getReference());
-        p.setCodeBarre(dto.getCodeBarre());
+        p.setCodeBarre(normaliserCodeBarre(dto.getCodeBarre()));
         p.setNom(dto.getNom());
         p.setDescription(dto.getDescription());
         p.setPrixAchat(dto.getPrixAchat());

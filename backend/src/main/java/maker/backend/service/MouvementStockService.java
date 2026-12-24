@@ -23,7 +23,7 @@ public class MouvementStockService {
     }
 
     public List<MouvementStockDTO> findAll() {
-        return repo.findAll().stream().map(mapper::toDTO).collect(Collectors.toList());
+        return repo.findAllByOrderByDateDesc().stream().map(mapper::toDTO).collect(Collectors.toList());
     }
 
     public List<MouvementStockDTO> findByStockId(Long stockId) {

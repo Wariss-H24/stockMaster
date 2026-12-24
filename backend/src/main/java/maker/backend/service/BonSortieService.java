@@ -66,6 +66,7 @@ public class BonSortieService {
         if (existing.getStatut() != BonSortie.Statut.BROUILLON) {
             throw new IllegalArgumentException("Seuls les bons en brouillon peuvent être modifiés.");
         }
+        existing.setEntrepot(findEntrepot(dto.getEntrepotId()));
         existing.setDestination(dto.getDestination());
         existing.setCommentaire(dto.getCommentaire());
         existing.getLignes().clear();
