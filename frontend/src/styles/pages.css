@@ -1,0 +1,73 @@
+/* Éléments communs aux pages de liste (Produits, Stocks, Bons) */
+
+.entete-page { display: flex; align-items: flex-end; justify-content: space-between; flex-wrap: wrap; gap: 16px; margin-bottom: 24px; }
+.entete-page .btn { padding: 12px 18px; }
+
+.liste { padding: 0; overflow: hidden; }
+.liste-outils { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 18px 20px; }
+.liste-outils .champ-recherche { flex: 1 1 260px; max-width: 420px; position: relative; color: var(--gray-500); }
+.champ-recherche svg { position: absolute; left: 13px; top: 50%; transform: translateY(-50%); pointer-events: none; }
+.champ-recherche input { width: 100%; height: 42px; padding: 0 14px 0 40px; border: 1px solid var(--gray-300); border-radius: var(--radius); font-size: .93rem; color: var(--gray-900); outline: none; }
+.champ-recherche input:focus, .liste-outils select:focus { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(37,99,235,.12); }
+.liste-outils select { height: 42px; padding: 0 12px; border: 1px solid var(--gray-300); border-radius: var(--radius); background: var(--white); font-size: .93rem; color: var(--gray-700); outline: none; }
+.liste-compte { margin-left: auto; font-size: .87rem; color: var(--gray-500); }
+
+.tableau-liste thead th { padding: 11px 20px; font-size: .84rem; text-transform: none; letter-spacing: 0; border-top: 1px solid var(--gray-200); }
+.tableau-liste tbody td { padding: 14px 20px; font-size: .92rem; }
+.tableau-liste td[data-titre="Date"] { white-space: nowrap; }
+@media (min-width: 768px) { .tableau-liste td[data-titre="Où"] { min-width: 150px; } }
+.tableau-liste .droite { text-align: right; }
+.tableau-liste td.droite { font-variant-numeric: tabular-nums; }
+.tableau-liste .fort { font-weight: 600; color: var(--gray-900); }
+.tableau-liste .discret { display: block; margin-top: 1px; font-size: .84rem; color: var(--gray-500); }
+
+.identite { display: flex; align-items: center; gap: 13px; min-width: 0; }
+.identite-icone { width: 40px; height: 40px; border-radius: 10px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; background: var(--navy-xlight); color: var(--navy); }
+
+.etiquette { display: inline-flex; align-items: center; gap: 7px; padding: 4px 11px; border-radius: 99px; font-size: .82rem; font-weight: 600; white-space: nowrap; background: var(--gray-100); color: var(--gray-700); }
+.etiquette.rouge  { background: var(--danger-bg);  color: #b91c1c; }
+.etiquette.orange { background: var(--warning-bg); color: #92500a; }
+.etiquette.vert   { background: var(--success-bg); color: #15703a; }
+.etiquette.bleu   { background: var(--info-bg);    color: var(--info); }
+
+.actions-ligne { display: flex; justify-content: flex-end; align-items: center; gap: 4px; }
+.actions-ligne .btn { padding: 10px 14px; margin-right: 4px; }
+.bouton-icone { width: 38px; height: 38px; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; background: none; border: none; border-radius: 9px; color: var(--gray-500); cursor: pointer; transition: background .12s, color .12s; }
+.bouton-icone:hover { background: var(--navy-xlight); color: var(--navy); }
+.bouton-icone.danger:hover { background: var(--danger-bg); color: #b91c1c; }
+.bouton-icone:focus-visible { outline: 3px solid rgba(37,99,235,.4); }
+
+/* Fenêtre d'un bon */
+.fenetre-bon { max-width: 820px; }
+.fenetre-bon fieldset { border: none; min-width: 0; }
+.fenetre-bon .modal-body { padding-bottom: 24px; }
+.partie-titre { margin: 22px 0 12px; font-size: .98rem; font-weight: 700; color: var(--gray-900); }
+.partie-titre:first-child { margin-top: 0; }
+.facultatif { font-weight: 400; color: var(--gray-500); }
+.lignes-bon { border: 1px solid var(--gray-200); border-radius: var(--radius); }
+.ligne-bon { display: grid; grid-template-columns: minmax(0, 1fr) 120px 130px 38px; gap: 12px; align-items: start; padding: 14px; }
+.ligne-bon + .ligne-bon { border-top: 1px solid var(--gray-200); }
+.ligne-bon .form-group { margin: 0; min-width: 0; }
+.ligne-bon .bouton-icone { margin-top: 22px; }
+.lignes-pied { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; border-top: 1px solid var(--gray-200); font-size: .9rem; color: var(--gray-500); }
+.lignes-pied .btn { padding: 10px 14px; }
+.lignes-vides { padding: 22px 14px; text-align: center; font-size: .9rem; color: var(--gray-500); }
+.note-champ { margin-top: 5px; font-size: .82rem; color: var(--gray-500); }
+.note-champ.rouge { color: #b91c1c; font-weight: 600; }
+
+/* Sur téléphone, chaque ligne du tableau devient une fiche */
+@media (max-width: 767px) {
+  .entete-page .btn { flex: 1; justify-content: center; }
+  .liste-outils { padding: 14px; }
+  .liste-outils .champ-recherche { flex-basis: 100%; max-width: none; }
+  .liste-outils select { flex: 1; min-width: 0; }
+  .tableau-liste, .tableau-liste tbody { display: block; }
+  .tableau-liste thead { display: none; }
+  .tableau-liste tbody tr { display: block; padding: 14px; border-top: 1px solid var(--gray-200); border-bottom: none !important; }
+  .tableau-liste tbody td, .tableau-liste .droite { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 5px 0; text-align: right; }
+  .tableau-liste tbody td[data-titre]::before { content: attr(data-titre); font-size: .87rem; font-weight: 400; color: var(--gray-500); text-align: left; }
+  .tableau-liste tbody td.principal { text-align: left; padding-bottom: 9px; }
+  .tableau-liste tbody td.commandes { justify-content: flex-end; padding-top: 9px; }
+  .ligne-bon { grid-template-columns: 1fr 1fr 38px; }
+  .ligne-bon .form-group:first-child { grid-column: 1 / -1; }
+}

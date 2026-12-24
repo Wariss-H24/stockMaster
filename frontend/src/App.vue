@@ -257,11 +257,11 @@ button, input, select, textarea { font-family: inherit; }
 
 /* PAGE HEADER */
 .page-header { margin-bottom: 24px; }
-.page-title { font-size: 1.35rem; font-weight: 700; color: var(--gray-900); }
-.page-subtitle { font-size: .85rem; color: var(--gray-500); margin-top: 3px; }
+.page-title { font-size: 1.7rem; font-weight: 700; letter-spacing: -.025em; line-height: 1.2; color: var(--gray-900); }
+.page-subtitle { font-size: .93rem; color: var(--gray-500); margin-top: 3px; }
 
 /* CARDS */
-.card { background: var(--white); border-radius: var(--radius); border: 1px solid var(--gray-200); box-shadow: var(--shadow); padding: 24px; }
+.card { background: var(--white); border-radius: var(--radius-lg); border: 1px solid var(--gray-200); padding: 24px; }
 
 /* STATS GRID */
 .stats-grid { display: grid; grid-template-columns: repeat(var(--colonnes, 4), minmax(0, 1fr)); gap: 16px; margin-bottom: 24px; }

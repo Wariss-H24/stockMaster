@@ -1,100 +1,74 @@
 <template>
   <div>
-    <div class="page-header">
-      <h1 class="page-title">Produits</h1>
-      <p class="page-subtitle">Catalogue des produits — Module 4</p>
-    </div>
+    <header class="entete-page">
+      <div>
+        <h1 class="page-title">Produits</h1>
+        <p class="page-subtitle">Les articles que vous stockez, avec leurs prix et leur marge.</p>
+      </div>
+      <button v-if="peutEcrire" class="btn btn-primary" @click="ouvrirModal()"><Icone nom="plus" :taille="16" /> Nouveau produit</button>
+    </header>
 
-    <div class="card">
-      <div class="toolbar">
-        <div class="search-box">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
-            <circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="1.8"/>
-            <path d="M20 20l-3-3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
-          </svg>
-          <input v-model="recherche" placeholder="Référence, nom, catégorie..." />
-        </div>
-        <button v-if="peutEcrire" class="btn btn-primary" @click="ouvrirModal()">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
-            <path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
-          </svg>
-          Nouveau produit
-        </button>
+    <ResumeCartes v-if="liste.length" v-model="filtre" :cartes="cartes" />
+
+    <section class="card liste">
+      <div v-if="liste.length" class="liste-outils">
+        <label class="champ-recherche">
+          <Icone nom="recherche" :taille="17" />
+          <input v-model="recherche" type="search" aria-label="Rechercher" placeholder="Nom, référence ou code-barres" />
+        </label>
+        <select v-model="categorie" aria-label="Catégorie">
+          <option value="">Toutes les catégories</option>
+          <option v-for="n in nomsCategories" :key="n" :value="n">{{ n }}</option>
+        </select>
+        <span class="liste-compte">{{ listeFiltree.length }} sur {{ liste.length }}</span>
       </div>
 
-      <div class="table-wrap">
-        <table>
+      <div v-if="listeFiltree.length" class="table-wrap">
+        <table class="tableau-liste">
           <thead>
             <tr>
-              <th>Référence</th><th>Nom</th><th>Catégorie</th>
-              <th>Prix achat</th><th>Prix vente</th><th>Marge</th>
-              <th v-if="peutEcrire || peutSupprimer" style="text-align:right;">Actions</th>
+              <th>Produit</th><th>Catégorie</th><th class="droite">Prix d'achat</th><th class="droite">Prix de vente</th>
+              <th class="droite">Marge</th><th v-if="peutEcrire || peutSupprimer"></th>
             </tr>
           </thead>
           <tbody>
-            <tr v-if="chargement">
-              <td colspan="7" style="text-align:center;padding:32px;color:var(--gray-400);">Chargement...</td>
-            </tr>
-            <tr v-else-if="listeFiltree.length === 0">
-              <td colspan="7" style="text-align:center;padding:32px;color:var(--gray-400);">Aucun produit trouvé.</td>
-            </tr>
             <tr v-for="p in listeFiltree" :key="p.id">
-              <td>
-                <code style="background:var(--navy-xlight);color:var(--navy);padding:3px 8px;border-radius:4px;font-size:.78rem;font-weight:600;">
-                  {{ p.reference }}
-                </code>
+              <td class="principal">
+                <div class="identite">
+                  <span class="identite-icone"><Icone nom="carton" :taille="20" /></span>
+                  <div>
+                    <span class="fort">{{ p.nom }}</span>
+                    <span class="discret">{{ p.reference }}<template v-if="p.description"> · {{ p.description }}</template></span>
+                  </div>
+                </div>
               </td>
-              <td>
-                <span style="font-weight:600;color:var(--gray-900);">{{ p.nom }}</span>
-                <p v-if="p.description" style="font-size:.75rem;color:var(--gray-400);margin-top:1px;">{{ p.description }}</p>
+              <td data-titre="Catégorie">
+                <span v-if="p.categorieNom" class="etiquette">{{ p.categorieNom }}</span>
+                <span v-else class="discret">Sans catégorie</span>
               </td>
-              <td>
-                <span class="badge badge-info" v-if="p.categorieNom">{{ p.categorieNom }}</span>
-                <span v-else style="color:var(--gray-400);">—</span>
+              <td class="droite" data-titre="Prix d'achat">{{ prix(p.prixAchat) }}</td>
+              <td class="droite fort" data-titre="Prix de vente">{{ prix(p.prixVente) }}</td>
+              <td class="droite" data-titre="Marge">
+                <span v-if="marge(p) !== null" class="etiquette" :class="marge(p) >= 20 ? 'vert' : marge(p) >= 10 ? 'orange' : 'rouge'">{{ marge(p) }} %</span>
+                <span v-else>—</span>
               </td>
-              <td style="font-size:.875rem;">{{ p.prixAchat != null ? p.prixAchat.toFixed(2) + ' €' : '—' }}</td>
-              <td style="font-size:.875rem;font-weight:600;">{{ p.prixVente != null ? p.prixVente.toFixed(2) + ' €' : '—' }}</td>
-              <td>
-                <span v-if="p.prixAchat && p.prixVente" class="badge"
-                  :class="marge(p) >= 20 ? 'badge-success' : marge(p) >= 10 ? 'badge-warning' : 'badge-danger'">
-                  {{ marge(p) }}%
-                </span>
-                <span v-else style="color:var(--gray-400);">—</span>
-              </td>
-              <td v-if="peutEcrire || peutSupprimer" style="text-align:right;">
-                <div style="display:flex;gap:6px;justify-content:flex-end;">
-                  <button v-if="peutEcrire" class="btn btn-outline btn-sm" @click="ouvrirModal(p)">
-                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none">
-                      <path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7" stroke="currentColor" stroke-width="1.8"/>
-                      <path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z" stroke="currentColor" stroke-width="1.8"/>
-                    </svg>
-                    Éditer
-                  </button>
-                  <!-- Bouton QR Code -->
-                  <button class="btn btn-outline btn-sm" @click="ouvrirQr(p)" title="Générer QR Code">
-                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none">
-                      <rect x="3" y="3" width="7" height="7" rx="1" stroke="currentColor" stroke-width="1.8"/>
-                      <rect x="14" y="3" width="7" height="7" rx="1" stroke="currentColor" stroke-width="1.8"/>
-                      <rect x="3" y="14" width="7" height="7" rx="1" stroke="currentColor" stroke-width="1.8"/>
-                      <path d="M14 14h2M14 18h2M18 14h2M18 18h2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
-                    </svg>
-                    QR
-                  </button>
-                  <button v-if="peutSupprimer" class="btn btn-danger btn-sm" @click="demanderSuppression(p)">
-                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none">
-                      <polyline points="3 6 5 6 21 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
-                      <path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6" stroke="currentColor" stroke-width="1.8"/>
-                      <path d="M10 11v6M14 11v6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
-                    </svg>
-                    Supprimer
-                  </button>
+              <td v-if="peutEcrire || peutSupprimer" class="commandes">
+                <div class="actions-ligne">
+                  <button class="bouton-icone" title="QR code" :aria-label="`QR code de ${p.nom}`" @click="ouvrirQr(p)"><Icone nom="qr" /></button>
+                  <button v-if="peutEcrire" class="bouton-icone" title="Modifier" :aria-label="`Modifier ${p.nom}`" @click="ouvrirModal(p)"><Icone nom="modifier" /></button>
+                  <button v-if="peutSupprimer" class="bouton-icone danger" title="Supprimer" :aria-label="`Supprimer ${p.nom}`" @click="demanderSuppression(p)"><Icone nom="supprimer" /></button>
                 </div>
               </td>
             </tr>
           </tbody>
         </table>
       </div>
-    </div>
+      <EtatListe v-else :chargement="chargement" :erreur="erreurListe" :filtree="liste.length > 0" icone="carton"
+                 titre="Aucun produit pour l'instant" texte="Ajoutez votre premier produit pour commencer à suivre son stock."
+                 @reessayer="charger" @effacer="effacerFiltres">
+        <button v-if="peutEcrire" class="btn btn-primary" @click="ouvrirModal()">Nouveau produit</button>
+      </EtatListe>
+    </section>
 
     <!-- Modal formulaire -->
     <div class="modal-overlay" v-if="modal" @click.self="modal = false">
@@ -216,13 +190,17 @@ import { produitApi, categoryApi, qrApi } from '../services/api.js'
 import { imprimerQr } from '../services/impression.js'
 import { authStore } from '../services/authStore.js'
 import ConfirmModal from '../components/ConfirmModal.vue'
+import EtatListe from '../components/EtatListe.vue'
+import Icone from '../components/Icone.vue'
+import ResumeCartes from '../components/ResumeCartes.vue'
 
 export default {
   name: 'ProduitsPage',
-  components: { ConfirmModal },
+  components: { ConfirmModal, EtatListe, Icone, ResumeCartes },
   data() {
     return {
       liste: [], categories: [], chargement: true, modal: false, erreur: '', recherche: '',
+      filtre: 'tous', categorie: '', erreurListe: false,
       confirm: { visible: false, cible: null },
       form: { id: null, reference: '', codeBarre: '', nom: '', categorieId: null, description: '', prixAchat: null, prixVente: null, poids: null, volume: null, stockMinDefaut: 0 },
       // QR Code
@@ -235,13 +213,33 @@ export default {
   computed: {
     peutEcrire()    { return authStore.aUnRole('ADMIN', 'GESTIONNAIRE') },
     peutSupprimer() { return authStore.aRole('ADMIN') },
+    // Chaque carte du haut est aussi un filtre
+    filtres() {
+      return {
+        tous:   () => true,
+        marge:  p => this.marge(p) !== null && this.marge(p) < 10,
+        prix:   p => !p.prixAchat || !p.prixVente,
+        classe: p => !p.categorieNom
+      }
+    },
+    cartes() {
+      const nb = cle => this.liste.filter(this.filtres[cle]).length
+      return [
+        { cle: 'tous',   libelle: 'Produits au catalogue', valeur: nb('tous'),   icone: 'carton',    ton: 'bleu' },
+        { cle: 'marge',  libelle: 'Marge sous 10 %',       valeur: nb('marge'),  icone: 'baisse',    ton: 'rouge' },
+        { cle: 'prix',   libelle: 'Prix à compléter',      valeur: nb('prix'),   icone: 'prix',      ton: 'orange' },
+        { cle: 'classe', libelle: 'Sans catégorie',        valeur: nb('classe'), icone: 'etiquette', ton: 'orange' }
+      ]
+    },
+    nomsCategories() {
+      return [...new Set(this.liste.map(p => p.categorieNom).filter(Boolean))].sort((a, b) => a.localeCompare(b))
+    },
     listeFiltree() {
-      const q = this.recherche.toLowerCase()
-      if (!q) return this.liste
+      const q = this.recherche.trim().toLowerCase()
       return this.liste.filter(p =>
-        p.nom?.toLowerCase().includes(q) ||
-        p.reference?.toLowerCase().includes(q) ||
-        p.categorieNom?.toLowerCase().includes(q)
+        this.filtres[this.filtre](p) &&
+        (!this.categorie || p.categorieNom === this.categorie) &&
+        (!q || [p.nom, p.reference, p.codeBarre, p.categorieNom].some(v => v?.toLowerCase().includes(q)))
       )
     }
   },
@@ -271,10 +269,20 @@ export default {
       const ouvert = imprimerQr({ url: this.urlQr, titre: this.produitQr.nom, detail: this.produitQr.reference })
       if (!ouvert) this.erreurQr = "Le navigateur a bloqué la fenêtre d'impression."
     },
-    marge(p) { return Math.round(((p.prixVente - p.prixAchat) / p.prixVente) * 100) },
+    marge(p) {
+      return p.prixAchat && p.prixVente ? Math.round(((p.prixVente - p.prixAchat) / p.prixVente) * 100) : null
+    },
+    prix(v) { return v != null ? v.toLocaleString('fr-FR', { style: 'currency', currency: 'EUR' }) : '—' },
+    effacerFiltres() {
+      this.recherche = ''
+      this.filtre = 'tous'
+      this.categorie = ''
+    },
     async charger() {
       this.chargement = true
-      try { const r = await produitApi.findAll(); this.liste = r.data }
+      this.erreurListe = false
+      try { this.liste = (await produitApi.findAll()).data }
+      catch { this.erreurListe = true }
       finally { this.chargement = false }
     },
     async chargerCategories() {

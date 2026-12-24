@@ -1,126 +1,76 @@
 <template>
   <div>
-    <div class="page-header">
-      <h1 class="page-title">Stocks</h1>
-      <p class="page-subtitle">Suivi des quantités et des emplacements — Module 7</p>
-    </div>
+    <header class="entete-page">
+      <div>
+        <h1 class="page-title">Stocks</h1>
+        <p class="page-subtitle">Ce que vous avez, où cela se trouve, et ce qu'il faut recommander.</p>
+      </div>
+      <button v-if="liste.length" class="btn btn-outline" :disabled="!listeFiltree.length" @click="exporter"><Icone nom="telecharger" :taille="16" /> Exporter en CSV</button>
+    </header>
 
-    <!-- KPIs rapides -->
-    <div class="stats-grid" style="--colonnes:3;margin-bottom:20px;">
-      <div class="stat-card">
-        <div class="stat-icon" style="background:var(--navy-xlight);">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
-            <path d="M4 7h16M4 12h16M4 17h16" stroke="var(--navy)" stroke-width="1.8" stroke-linecap="round"/>
-          </svg>
-        </div>
-        <div class="stat-body">
-          <p class="stat-label">Références</p>
-          <p class="stat-value">{{ liste.length }}</p>
-        </div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-icon" style="background:var(--danger-bg);">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
-            <path d="M12 9v4M12 17h.01" stroke="var(--danger)" stroke-width="2" stroke-linecap="round"/>
-            <path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" stroke="var(--danger)" stroke-width="1.8"/>
-          </svg>
-        </div>
-        <div class="stat-body">
-          <p class="stat-label">Stocks critiques</p>
-          <p class="stat-value" style="color:var(--danger);">{{ stocksCritiques }}</p>
-        </div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-icon" style="background:var(--success-bg);">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
-            <polyline points="20 6 9 17 4 12" stroke="var(--success)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-          </svg>
-        </div>
-        <div class="stat-body">
-          <p class="stat-label">Stocks OK</p>
-          <p class="stat-value" style="color:var(--success);">{{ liste.length - stocksCritiques }}</p>
-        </div>
-      </div>
-    </div>
+    <ResumeCartes v-if="liste.length" v-model="filtre" :cartes="cartes" />
 
-    <div class="card">
-      <div class="toolbar">
-        <div class="search-box">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
-            <circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="1.8"/>
-            <path d="M20 20l-3-3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
-          </svg>
-          <input v-model="recherche" placeholder="Rechercher un produit, zone ou entrepôt..." />
-        </div>
-        <div class="pill-group">
-          <button class="pill" :class="{ active: filtreAlerte === false }" @click="filtreAlerte = false">Tous</button>
-          <button class="pill" :class="{ active: filtreAlerte === true }" @click="filtreAlerte = true">
-            ⚠ Critiques ({{ stocksCritiques }})
-          </button>
-        </div>
-        <button class="btn btn-outline" :disabled="listeFiltree.length === 0" @click="exporter">Exporter en CSV</button>
+    <section class="card liste">
+      <div v-if="liste.length" class="liste-outils">
+        <label class="champ-recherche">
+          <Icone nom="recherche" :taille="17" />
+          <input v-model="recherche" type="search" aria-label="Rechercher" placeholder="Produit, référence ou zone" />
+        </label>
+        <select v-model="entrepot" aria-label="Entrepôt">
+          <option value="">Tous les entrepôts</option>
+          <option v-for="n in nomsEntrepots" :key="n" :value="n">{{ n }}</option>
+        </select>
+        <span class="liste-compte">{{ listeFiltree.length }} sur {{ liste.length }}</span>
       </div>
 
-      <div class="table-wrap">
-        <table>
+      <div v-if="listeFiltree.length" class="table-wrap">
+        <table class="tableau-liste">
           <thead>
             <tr>
-              <th>Produit</th><th>Entrepôt</th><th>Zone</th><th>Emplacement</th>
-              <th>Disponible</th><th>Réservé</th><th>Transit</th>
-              <th>Stock Min</th><th>Stock Max</th><th>État</th>
-              <th v-if="peutEcrire" style="text-align:right;">Actions</th>
+              <th>Produit</th><th>Où</th><th>Disponible</th><th class="droite">Réservé</th><th class="droite">En transit</th>
+              <th>État</th><th v-if="peutEcrire"></th>
             </tr>
           </thead>
           <tbody>
-            <tr v-if="chargement">
-              <td colspan="11" class="empty-state">Chargement...</td>
-            </tr>
-            <tr v-else-if="listeFiltree.length === 0">
-              <td colspan="11" class="empty-state">Aucun stock trouvé.</td>
-            </tr>
-            <tr v-for="s in listeFiltree" :key="s.id" :class="{ 'row-critical': estCritique(s) }">
-              <td>
-                <span style="font-weight:600;color:var(--gray-900);">{{ s.produitNom }}</span>
-                <div class="text-muted">{{ s.produitReference }}</div>
+            <tr v-for="s in listeFiltree" :key="s.id">
+              <td class="principal">
+                <span class="fort">{{ s.produitNom }}</span>
+                <span class="discret">{{ s.produitReference }}</span>
               </td>
-              <td>{{ s.entrepotNom }}</td>
-              <td>{{ s.zoneNom || '—' }}</td>
-              <td>
-                <span v-if="s.emplacementCodeComplet" class="emp-code" :title="s.emplacementCodeComplet">
-                  {{ s.emplacementCodeComplet.split('/').pop() }}
-                </span>
-                <span v-else style="color:var(--gray-300);font-size:.8rem;">—</span>
-              </td>              <td>
-                <span :style="estCritique(s) ? 'color:var(--danger);font-weight:700;' : 'font-weight:600;'">
-                  {{ s.quantiteDisponible }}
-                </span>
+              <td data-titre="Où">
+                <div>
+                  {{ s.entrepotNom }}
+                  <span class="discret" :title="s.emplacementCodeComplet">{{ lieu(s) }}</span>
+                </div>
               </td>
-              <td>
-                <span v-if="s.quantiteReservee > 0" class="badge badge-warning">{{ s.quantiteReservee }}</span>
-                <span v-else style="color:var(--gray-400);">0</span>
+              <td data-titre="Disponible">
+                <div class="niveau">
+                  <span class="fort">{{ nombre(s.quantiteDisponible) }}</span>
+                  <span v-if="s.stockMin || s.stockMax" class="discret">{{ seuils(s) }}</span>
+                  <div v-if="s.stockMin || s.stockMax" class="jauge" :class="etat(s).ton">
+                    <span :style="{ width: part(s, s.quantiteDisponible) }"></span>
+                    <i v-if="s.stockMin" :style="{ left: part(s, s.stockMin) }"></i>
+                  </div>
+                </div>
               </td>
-              <td style="color:var(--gray-500);">{{ s.quantiteTransit }}</td>
-              <td style="font-size:.85rem;">
-                <span v-if="s.stockMin > 0" :style="estCritique(s) ? 'color:var(--danger);font-weight:700;' : 'color:var(--gray-600);'">
-                  {{ s.stockMin }}
-                </span>
-                <span v-else style="color:var(--gray-300);">—</span>
-              </td>
-              <td style="font-size:.85rem;">{{ s.stockMax || '—' }}</td>
-              <td>
-                <span v-if="estCritique(s)" class="badge badge-danger">⚠ Critique</span>
-                <span v-else-if="s.stockMin > 0 && s.quantiteDisponible <= s.stockMin * 1.2" class="badge badge-warning">Bas</span>
-                <span v-else-if="s.stockMax > 0 && s.quantiteDisponible > s.stockMax" class="badge badge-info">Excédent</span>
-                <span v-else class="badge badge-success">Normal</span>
-              </td>
-              <td v-if="peutEcrire" style="text-align:right;">
-                <button class="btn btn-outline btn-sm" @click="ouvrirSeuils(s)">Seuils</button>
+              <td class="droite" data-titre="Réservé">{{ nombre(s.quantiteReservee) }}</td>
+              <td class="droite" data-titre="En transit">{{ nombre(s.quantiteTransit) }}</td>
+              <td data-titre="État"><span class="etiquette" :class="etat(s).ton">{{ etat(s).nom }}</span></td>
+              <td v-if="peutEcrire" class="commandes">
+                <div class="actions-ligne">
+                  <button class="bouton-icone" title="Régler les seuils" :aria-label="`Régler les seuils de ${s.produitNom}`" @click="ouvrirSeuils(s)"><Icone nom="reglages" /></button>
+                </div>
               </td>
             </tr>
           </tbody>
         </table>
       </div>
-    </div>
+      <EtatListe v-else :chargement="chargement" :erreur="erreurListe" :filtree="liste.length > 0" icone="piles"
+                 titre="Aucun stock pour l'instant" texte="Le stock se remplit quand vous validez un bon de réception."
+                 @reessayer="charger" @effacer="effacerFiltres">
+        <router-link to="/bon-receptions" class="btn btn-primary" style="text-decoration:none;">Aller aux bons de réception</router-link>
+      </EtatListe>
+    </section>
 
     <div class="modal-overlay" v-if="form" @click.self="form = null">
       <form class="modal" @submit.prevent="sauvegarderSeuils">
@@ -155,27 +105,41 @@
 import { stockApi } from '../services/api.js'
 import { exporterCsv } from '../services/csv.js'
 import { authStore } from '../services/authStore.js'
+import EtatListe from '../components/EtatListe.vue'
+import Icone from '../components/Icone.vue'
+import ResumeCartes from '../components/ResumeCartes.vue'
+
+const ETATS = {
+  critique: { nom: 'À réapprovisionner', ton: 'rouge' },
+  bas:      { nom: 'Bientôt bas',        ton: 'orange' },
+  excedent: { nom: 'Excédent',           ton: 'bleu' },
+  normal:   { nom: 'Normal',             ton: 'vert' }
+}
 
 export default {
   name: 'StocksPage',
+  components: { EtatListe, Icone, ResumeCartes },
   data() {
-    return { liste: [], recherche: '', filtreAlerte: false, chargement: true, form: null, erreur: '' }
+    return { liste: [], recherche: '', filtre: 'tous', entrepot: '', chargement: true, erreurListe: false, form: null, erreur: '' }
   },
   computed: {
     peutEcrire() { return authStore.aUnRole('ADMIN', 'GESTIONNAIRE') },
-    stocksCritiques() {
-      return this.liste.filter(s => this.estCritique(s)).length
+    cartes() {
+      const nb = cle => this.liste.filter(s => this.cleEtat(s) === cle).length
+      return [
+        { cle: 'tous',     libelle: 'Lignes de stock',    valeur: this.liste.length, icone: 'piles',     ton: 'bleu' },
+        { cle: 'critique', libelle: 'À réapprovisionner', valeur: nb('critique'),    icone: 'attention', ton: 'rouge' },
+        { cle: 'bas',      libelle: 'Bientôt bas',        valeur: nb('bas'),         icone: 'baisse',    ton: 'orange' },
+        { cle: 'excedent', libelle: 'En excédent',        valeur: nb('excedent'),    icone: 'hausse',    ton: 'bleu' }
+      ]
     },
+    nomsEntrepots() { return [...new Set(this.liste.map(s => s.entrepotNom))].sort((a, b) => a.localeCompare(b)) },
     listeFiltree() {
-      let result = this.liste
-      if (this.filtreAlerte) result = result.filter(s => this.estCritique(s))
-      const q = this.recherche.toLowerCase()
-      if (!q) return result
-      return result.filter(s =>
-        s.produitNom?.toLowerCase().includes(q) ||
-        s.produitReference?.toLowerCase().includes(q) ||
-        s.entrepotNom?.toLowerCase().includes(q) ||
-        s.zoneNom?.toLowerCase().includes(q)
+      const q = this.recherche.trim().toLowerCase()
+      return this.liste.filter(s =>
+        (this.filtre === 'tous' || this.cleEtat(s) === this.filtre) &&
+        (!this.entrepot || s.entrepotNom === this.entrepot) &&
+        (!q || [s.produitNom, s.produitReference, s.entrepotNom, s.zoneNom, s.emplacementCodeComplet].some(v => v?.toLowerCase().includes(q)))
       )
     }
   },
@@ -209,40 +173,47 @@ export default {
         { titre: 'Stock maximum', valeur: s => s.stockMax }
       ], this.listeFiltree)
     },
-    estCritique(s) {
-      return s.stockMin > 0 && s.quantiteDisponible < s.stockMin
+    // Même règle que les alertes et le tableau de bord : atteindre le minimum suffit à alerter
+    cleEtat(s) {
+      const dispo = s.quantiteDisponible
+      if (s.stockMin > 0 && dispo <= s.stockMin) return 'critique'
+      if (s.stockMin > 0 && dispo <= s.stockMin * 1.2) return 'bas'
+      if (s.stockMax > 0 && dispo > s.stockMax) return 'excedent'
+      return 'normal'
+    },
+    etat(s) { return ETATS[this.cleEtat(s)] },
+    nombre(v) { return (v || 0).toLocaleString('fr-FR') },
+    lieu(s) { return [s.zoneNom, s.emplacementCodeComplet?.split('/').pop()].filter(Boolean).join(' · ') },
+    seuils(s) {
+      return [s.stockMin && `min. ${this.nombre(s.stockMin)}`, s.stockMax && `max. ${this.nombre(s.stockMax)}`].filter(Boolean).join(' · ')
+    },
+    // Position sur la jauge, dont la fin est le maximum (ou deux fois le minimum s'il n'est pas fixé)
+    part(s, valeur) { return Math.min(100, valeur / (s.stockMax || s.stockMin * 2) * 100) + '%' },
+    effacerFiltres() {
+      this.recherche = ''
+      this.filtre = 'tous'
+      this.entrepot = ''
     },
     async charger() {
       this.chargement = true
-      try { const res = await stockApi.findAll(); this.liste = res.data } finally { this.chargement = false }
+      this.erreurListe = false
+      try { this.liste = (await stockApi.findAll()).data }
+      catch { this.erreurListe = true }
+      finally { this.chargement = false }
     }
   }
 }
 </script>
 
 <style scoped>
-.empty-state { text-align:center;padding:32px;color:var(--gray-400); }
-.aide { font-size: .85rem; color: var(--gray-500); margin-bottom: 16px; }
-.text-muted { color: var(--gray-500); font-size: .82rem; margin-top: 2px; }
-.row-critical { background: #fff5f5; }
-.row-critical:hover { background: #fee2e2 !important; }
-.pill-group { display:flex;gap:8px; }
-.pill {
-  border: 1px solid var(--gray-200);
-  border-radius: 999px;
-  background: var(--white);
-  color: var(--gray-700);
-  padding: 6px 14px;
-  font-size: .82rem;
-  cursor: pointer;
-  transition: all .15s;
-}
-.pill.active { background: var(--navy); color: #fff; border-color: var(--navy); }
-.pill:hover:not(.active) { background: var(--gray-50); }
-.emp-code {
-  font-size: .76rem; font-family: monospace; font-weight: 600;
-  background: var(--navy-xlight); color: var(--navy);
-  padding: 2px 7px; border-radius: 4px;
-  cursor: default;
-}
+.aide { font-size: .9rem; color: var(--gray-500); margin-bottom: 16px; }
+.niveau { width: 190px; display: grid; grid-template-columns: auto 1fr; align-items: baseline; gap: 6px 10px; text-align: left; }
+.niveau .discret { margin: 0; text-align: right; }
+.jauge { grid-column: 1 / -1; position: relative; height: 7px; border-radius: 4px; background: var(--gray-200); }
+.jauge span { display: block; height: 100%; border-radius: 4px; background: var(--success); }
+.jauge.rouge span { background: var(--danger); }
+.jauge.orange span { background: var(--warning); }
+.jauge.bleu span { background: var(--blue); }
+/* Repère du stock minimum */
+.jauge i { position: absolute; top: -3px; bottom: -3px; width: 2px; margin-left: -1px; background: var(--gray-900); box-shadow: 0 0 0 1px var(--white); }
 </style>

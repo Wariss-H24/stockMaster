@@ -1,59 +1,80 @@
 <template>
   <div>
-    <div class="page-header">
-      <h1 class="page-title">Bons de sortie</h1>
-      <p class="page-subtitle">Suivi des expéditions et bordereaux de sortie — Module 9</p>
-    </div>
+    <header class="entete-page">
+      <div>
+        <h1 class="page-title">Bons de sortie</h1>
+        <p class="page-subtitle">Les marchandises qui partent. Valider un bon retire ses quantités du stock.</p>
+      </div>
+      <button v-if="peutEcrire" class="btn btn-primary" @click="ouvrirModal()"><Icone nom="plus" :taille="16" /> Nouveau bon</button>
+    </header>
 
-    <div class="card">
-      <div class="toolbar">
-        <div class="search-box">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
-            <circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="1.8"/>
-            <path d="M20 20l-3-3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
-          </svg>
-          <input v-model="recherche" placeholder="Rechercher par destination, entrepôt, statut..." />
-        </div>
-        <button v-if="peutEcrire" class="btn btn-primary" @click="ouvrirModal()">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
-            <path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
-          </svg>
-          Nouveau bon
-        </button>
+    <ToastErreur :message="toast" @fermer="toast = ''" />
+
+    <ResumeCartes v-if="liste.length" v-model="filtre" :cartes="cartes" />
+
+    <section class="card liste">
+      <div v-if="liste.length" class="liste-outils">
+        <label class="champ-recherche">
+          <Icone nom="recherche" :taille="17" />
+          <input v-model="recherche" type="search" aria-label="Rechercher" placeholder="Numéro, destination, produit…" />
+        </label>
+        <span class="liste-compte">{{ listeFiltree.length }} sur {{ liste.length }}</span>
       </div>
 
-      <div class="table-wrap">
-        <table>
+      <div v-if="listeFiltree.length" class="table-wrap">
+        <table class="tableau-liste">
           <thead>
-            <tr>
-              <th>Destination</th><th>Entrepôt</th><th>Statut</th><th>Bordereau</th><th>Date</th><th style="text-align:right;">Actions</th>
-            </tr>
+            <tr><th>Destination</th><th>Entrepôt</th><th>Contenu</th><th>Date</th><th>Statut</th><th></th></tr>
           </thead>
           <tbody>
-            <tr v-if="chargement">
-              <td colspan="6" class="empty-state">Chargement...</td>
-            </tr>
-            <tr v-else-if="listeFiltree.length === 0">
-              <td colspan="6" class="empty-state">Aucun bon de sortie trouvé.</td>
-            </tr>
             <tr v-for="b in listeFiltree" :key="b.id">
-              <td>{{ b.destination }}</td>
-              <td>{{ b.entrepotNom || b.entrepotId }}</td>
-              <td>
-                <span class="badge" :class="b.statut === 'VALIDE' ? 'badge-success' : 'badge-warning'">{{ b.statut }}</span>
+              <td class="principal">
+                <div class="identite">
+                  <span class="identite-icone"><Icone nom="envoi" :taille="20" /></span>
+                  <div>
+                    <span class="fort">{{ b.destination }}</span>
+                    <span class="discret">Bon n° {{ b.id }}<template v-if="b.bordereauReference"> · {{ b.bordereauReference }}</template></span>
+                  </div>
+                </div>
               </td>
-              <td>{{ b.bordereauReference || '—' }}</td>
-              <td>{{ formaterDate(b.date) }}</td>
-              <td style="text-align:right;">
-                <button class="btn btn-outline btn-sm" @click="ouvrirModal(b)">{{ peutEcrire && b.statut === 'BROUILLON' ? 'Modifier' : 'Voir' }}</button>
-                <button v-if="peutEcrire && b.statut === 'BROUILLON'" class="btn btn-primary btn-sm" @click="valider(b)">Valider</button>
-                <button v-if="peutSupprimer && b.statut === 'BROUILLON'" class="btn btn-danger btn-sm" @click="demanderSuppression(b)">Supprimer</button>
+              <td data-titre="Entrepôt">
+                <div>{{ b.entrepotNom }}<span class="discret">{{ b.emplacementCodeComplet || b.zoneNom }}</span></div>
+              </td>
+              <td data-titre="Contenu">
+                <div>{{ nombre(unites(b)) }} {{ unites(b) > 1 ? 'unités' : 'unité' }}<span class="discret" :title="contenu(b)">{{ b.lignes.length > 1 ? b.lignes.length + ' produits' : contenu(b) }}</span></div>
+              </td>
+              <td data-titre="Date">{{ formaterDate(b.date) }}</td>
+              <td data-titre="Statut"><span class="etiquette" :class="b.statut === 'VALIDE' ? 'vert' : 'orange'">{{ b.statut === 'VALIDE' ? 'Validé' : 'Brouillon' }}</span></td>
+              <td class="commandes">
+                <div class="actions-ligne">
+                  <template v-if="b.statut === 'BROUILLON' && peutEcrire">
+                    <button class="btn btn-primary" @click="aValider = b">Valider</button>
+                    <button class="bouton-icone" title="Modifier" :aria-label="`Modifier le bon n° ${b.id}`" @click="ouvrirModal(b)"><Icone nom="modifier" /></button>
+                    <button v-if="peutSupprimer" class="bouton-icone danger" title="Supprimer" :aria-label="`Supprimer le bon n° ${b.id}`" @click="demanderSuppression(b)"><Icone nom="supprimer" /></button>
+                  </template>
+                  <button v-else class="bouton-icone" title="Voir le détail" :aria-label="`Voir le bon n° ${b.id}`" @click="ouvrirModal(b)"><Icone nom="voir" /></button>
+                </div>
               </td>
             </tr>
           </tbody>
         </table>
       </div>
-    </div>
+      <EtatListe v-else :chargement="chargement" :erreur="erreurListe" :filtree="liste.length > 0" icone="envoi"
+                 titre="Aucun bon de sortie" texte="Créez un bon quand des produits quittent l'entrepôt, puis validez-le."
+                 @reessayer="charger" @effacer="effacerFiltres">
+        <button v-if="peutEcrire" class="btn btn-primary" @click="ouvrirModal()">Nouveau bon</button>
+      </EtatListe>
+    </section>
+
+    <ConfirmModal
+      v-if="aValider"
+      :titre="`Valider le bon n° ${aValider.id} ?`"
+      :message="`${nombre(unites(aValider))} unité(s) seront retirées du stock de ${aValider.entrepotNom}. Un bon validé ne peut plus être modifié ni supprimé.`"
+      type="info"
+      label-confirmer="Valider le bon"
+      @confirmer="valider"
+      @annuler="aValider = null"
+    />
 
     <ConfirmModal
       v-if="confirm.visible"
@@ -65,36 +86,11 @@
       @annuler="confirm.visible = false"
     />
 
-    <!-- Toast erreur auto-fermant -->
-    <transition name="toast-slide">
-      <div v-if="toast.visible" class="toast-error">
-        <div class="toast-icon">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
-            <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="1.8"/>
-            <line x1="12" y1="8" x2="12" y2="12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-            <line x1="12" y1="16" x2="12.01" y2="16" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
-          </svg>
-        </div>
-        <div class="toast-body">
-          <p class="toast-title">Erreur</p>
-          <p class="toast-message">{{ toast.message }}</p>
-          <div class="toast-progress">
-            <div class="toast-progress-bar" :style="{ animationDuration: toast.duree + 'ms' }"></div>
-          </div>
-        </div>
-        <button class="toast-close" @click="fermerToast">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
-            <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-          </svg>
-        </button>
-      </div>
-    </transition>
-
     <div class="modal-overlay" v-if="modal" @click.self="modal = false">
-      <div class="modal large-modal">
+      <div class="modal fenetre-bon">
         <div class="modal-header">
-          <h3 class="modal-title">{{ !modifiable ? 'Bon de sortie' : form.id ? 'Modifier le bon de sortie' : 'Nouveau bon de sortie' }}</h3>
-          <button class="modal-close" @click="modal = false">✕</button>
+          <h3 class="modal-title">{{ !modifiable ? 'Bon de sortie n° ' + form.id : form.id ? 'Modifier le bon de sortie' : 'Nouveau bon de sortie' }}</h3>
+          <button class="modal-close" aria-label="Fermer" @click="modal = false"><Icone nom="fermer" /></button>
         </div>
         <fieldset class="modal-body" :disabled="!modifiable">
           <div class="form-row">
@@ -114,40 +110,38 @@
             <label class="form-label">Commentaire</label>
             <textarea class="form-input" v-model="form.commentaire" rows="3" placeholder="Notes de sortie"></textarea>
           </div>
-          <div class="line-table">
-            <div class="line-header">Lignes de sortie</div>
-            <div v-if="form.lignes.length === 0" class="empty-state">Ajoutez au moins une ligne de produit.</div>
-            <div v-for="(ligne, index) in form.lignes" :key="index" class="line-row">
-              <div class="form-row align-end">
-                <div class="form-group">
-                  <label class="form-label">Produit *</label>
-                  <select class="form-select" v-model.number="ligne.produitId">
-                    <option value="">Sélectionner</option>
-                    <option v-for="p in produits" :key="p.id" :value="p.id">{{ p.nom }}</option>
-                  </select>
-                </div>
-                <div class="form-group">
-                  <label class="form-label">Quantité *</label>
-                  <input class="form-input" type="number" min="1" v-model.number="ligne.quantite" />
-                </div>
-                <!-- Emplacement affiché depuis le stock (info magasinier) -->
-                <div v-if="ligne.emplacementCodeComplet" class="form-group" style="min-width:0;">
-                  <label class="form-label">Aller chercher à</label>
-                  <div class="emp-info-badge">
-                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z" stroke="currentColor" stroke-width="2"/></svg>
-                    {{ ligne.emplacementCodeComplet }}
-                  </div>
-                </div>
-                <button class="btn btn-danger btn-sm" style="height:36px;align-self:flex-end;" @click.prevent="supprimerLigne(index)">Supprimer</button>
+          <h4 class="partie-titre">Produits</h4>
+          <div class="lignes-bon">
+            <div v-if="!form.lignes.length" class="lignes-vides">Aucun produit. Ajoutez au moins une ligne.</div>
+            <div v-for="(ligne, index) in form.lignes" :key="index" class="ligne-bon">
+              <div class="form-group">
+                <label class="form-label">Produit</label>
+                <select class="form-select" v-model.number="ligne.produitId">
+                  <option value="">Choisir un produit</option>
+                  <option v-for="p in produits" :key="p.id" :value="p.id">{{ p.nom }} ({{ p.reference }})</option>
+                </select>
+                <p v-if="ligne.emplacementCodeComplet" class="note-champ">À prendre en {{ ligne.emplacementCodeComplet }}</p>
               </div>
+              <div class="form-group">
+                <label class="form-label">Quantité</label>
+                <input class="form-input" type="number" min="1" v-model.number="ligne.quantite" />
+              </div>
+              <div class="form-group">
+                <label class="form-label">En stock</label>
+                <p class="en-stock" :class="{ insuffisant: modifiable && disponible(ligne) !== null && ligne.quantite > disponible(ligne) }">{{ disponible(ligne) === null ? '—' : nombre(disponible(ligne)) }}</p>
+              </div>
+              <button v-if="modifiable" type="button" class="bouton-icone danger" title="Retirer la ligne" aria-label="Retirer la ligne" @click="supprimerLigne(index)"><Icone nom="supprimer" /></button>
             </div>
-            <button class="btn btn-outline" @click.prevent="ajouterLigne">Ajouter une ligne</button>
+            <div class="lignes-pied">
+              <span>{{ nombre(unites(form)) }} {{ unites(form) > 1 ? 'unités' : 'unité' }} au total</span>
+              <button v-if="modifiable" type="button" class="btn btn-outline" @click="ajouterLigne"><Icone nom="plus" :taille="15" /> Ajouter une ligne</button>
+            </div>
           </div>
           <div class="form-error" v-if="erreur">{{ erreur }}</div>
         </fieldset>
         <div class="modal-footer">
-          <button class="btn btn-outline" @click="modal = false">Annuler</button>
-          <button v-if="modifiable" class="btn btn-primary" @click="sauvegarder">Sauvegarder</button>
+          <button class="btn btn-outline" @click="modal = false">{{ modifiable ? 'Annuler' : 'Fermer' }}</button>
+          <button v-if="modifiable" class="btn btn-primary" @click="sauvegarder">Enregistrer le brouillon</button>
         </div>
       </div>
     </div>
@@ -155,20 +149,24 @@
 </template>
 
 <script>
-import { sortieApi, entrepotApi, produitApi } from '../services/api.js'
+import { sortieApi, entrepotApi, produitApi, stockApi } from '../services/api.js'
 import { authStore } from '../services/authStore.js'
 import ConfirmModal from '../components/ConfirmModal.vue'
+import EtatListe from '../components/EtatListe.vue'
+import Icone from '../components/Icone.vue'
+import ResumeCartes from '../components/ResumeCartes.vue'
+import ToastErreur from '../components/ToastErreur.vue'
 
 export default {
   name: 'BonSortiesPage',
-  components: { ConfirmModal },
+  components: { ConfirmModal, EtatListe, Icone, ResumeCartes, ToastErreur },
   data() {
     return {
-      liste: [], entrepots: [], produits: [], recherche: '', chargement: true,
+      liste: [], entrepots: [], produits: [], stocks: [], recherche: '', chargement: true,
       modal: false, erreur: '',
       form: { id: null, entrepotId: '', destination: '', commentaire: '', lignes: [] },
       confirm: { visible: false, cible: null },
-      toast: { visible: false, message: '', duree: 10000, _timer: null }
+      filtre: 'tous', erreurListe: false, aValider: null, toast: ''
     }
   },
   computed: {
@@ -176,41 +174,45 @@ export default {
     peutSupprimer() { return authStore.aUnRole('ADMIN', 'GESTIONNAIRE') },
     // Un bon validé ne se modifie plus : la fenêtre passe en lecture seule
     modifiable() { return this.peutEcrire && (!this.form.id || this.form.statut === 'BROUILLON') },
+    cartes() {
+      const nb = statut => this.liste.filter(b => b.statut === statut).length
+      return [
+        { cle: 'tous',      libelle: 'Tous les bons', valeur: this.liste.length, icone: 'envoi', ton: 'bleu' },
+        { cle: 'BROUILLON', libelle: 'À valider',     valeur: nb('BROUILLON'),   icone: 'brouillon', ton: 'orange' },
+        { cle: 'VALIDE',    libelle: 'Validés',       valeur: nb('VALIDE'),      icone: 'valider',   ton: 'vert' }
+      ]
+    },
     listeFiltree() {
-      const q = this.recherche.toLowerCase()
-      if (!q) return this.liste
+      const q = this.recherche.trim().toLowerCase()
       return this.liste.filter(b =>
-        b.destination?.toLowerCase().includes(q) ||
-        b.entrepotNom?.toLowerCase().includes(q) ||
-        b.bordereauReference?.toLowerCase().includes(q) ||
-        b.statut?.toLowerCase().includes(q)
+        (this.filtre === 'tous' || b.statut === this.filtre) &&
+        (!q || [String(b.id), b.destination, b.entrepotNom, b.bordereauReference, this.contenu(b)].some(v => v?.toLowerCase().includes(q)))
       )
     }
   },
   async mounted() {
     await Promise.all([this.charger(), this.chargerDonnees()])
   },
-  beforeUnmount() {
-    clearTimeout(this.toast._timer)
-  },
   methods: {
-    afficherToast(message, duree = 10000) {
-      clearTimeout(this.toast._timer)
-      this.toast = { visible: true, message, duree, _timer: null }
-      this.toast._timer = setTimeout(() => { this.toast.visible = false }, duree)
-    },
-    fermerToast() {
-      clearTimeout(this.toast._timer)
-      this.toast.visible = false
+    unites(bon) { return bon.lignes.reduce((total, l) => total + (l.quantite || 0), 0) },
+    contenu(bon) { return bon.lignes.map(l => l.produitNom).join(', ') },
+    nombre(v) { return (v || 0).toLocaleString('fr-FR') },
+    effacerFiltres() {
+      this.recherche = ''
+      this.filtre = 'tous'
     },
     async charger() {
       this.chargement = true
-      try { const res = await sortieApi.findAll(); this.liste = res.data } finally { this.chargement = false }
+      this.erreurListe = false
+      try { this.liste = (await sortieApi.findAll()).data }
+      catch { this.erreurListe = true }
+      finally { this.chargement = false }
     },
     async chargerDonnees() {
-      const [e, p] = await Promise.all([entrepotApi.findAll(), produitApi.findAll()])
+      const [e, p, s] = await Promise.all([entrepotApi.findAll(), produitApi.findAll(), stockApi.findAll()])
       this.entrepots = e.data
       this.produits = p.data
+      this.stocks = s.data
     },
     ouvrirModal(b = null) {
       this.erreur = ''
@@ -231,6 +233,13 @@ export default {
         this.form = { id: null, entrepotId: '', destination: '', commentaire: '', lignes: [] }
       }
       this.modal = true
+    },
+    // Quantité disponible dans l'entrepôt choisi (null tant que l'entrepôt ou le produit manque)
+    disponible(ligne) {
+      if (!ligne.produitId || !this.form.entrepotId) return null
+      return this.stocks
+        .filter(s => s.produitId === ligne.produitId && s.entrepotId === this.form.entrepotId)
+        .reduce((total, s) => total + s.quantiteDisponible, 0)
     },
     ajouterLigne() {
       this.form.lignes.push({ produitId: '', quantite: 1 })
@@ -263,13 +272,14 @@ export default {
         this.erreur = e.response?.data?.message || e.message || 'Impossible de sauvegarder le bon.'
       }
     },
-    async valider(bon) {
+    async valider() {
+      const bon = this.aValider
+      this.aValider = null
       try {
         await sortieApi.valider(bon.id)
-        await this.charger()
+        await Promise.all([this.charger(), this.chargerDonnees()])
       } catch (e) {
-        const msg = e.response?.data?.message || 'Impossible de valider le bon.'
-        this.afficherToast(msg)
+        this.toast = e.response?.data?.message || 'Impossible de valider le bon.'
       }
     },
     demanderSuppression(bon) {
@@ -282,73 +292,19 @@ export default {
         await this.charger()
       } catch (e) {
         this.confirm = { visible: false, cible: null }
-        this.afficherToast(e.response?.data?.message || 'Impossible de supprimer le bon.')
+        this.toast = e.response?.data?.message || 'Impossible de supprimer le bon.'
       }
     },
     formaterDate(date) {
       if (!date) return '—'
       const d = new Date(date)
-      return isNaN(d) ? '—' : d.toLocaleString('fr-FR', { day: '2-digit', month: '2-digit', year: 'numeric' })
+      return isNaN(d) ? '—' : d.toLocaleString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' })
     }
   }
 }
 </script>
 
 <style scoped>
-fieldset { border: none; min-width: 0; }
-.empty-state { text-align:center;padding:32px;color:var(--gray-400); }
-.large-modal { max-width: 860px; }
-.line-table { margin-top: 20px; border: 1px solid var(--gray-200); border-radius: var(--radius-sm); padding: 18px; background: var(--gray-50); }
-.line-header { font-weight: 700; margin-bottom: 14px; color: var(--gray-700); }
-.line-row { margin-bottom: 14px; padding-bottom: 14px; border-bottom: 1px solid var(--gray-200); }
-.line-row:last-child { margin-bottom: 0; border-bottom: none; }
-.align-end { align-items: flex-end; }
-.emp-info-badge {
-  display: flex; align-items: center; gap: 5px;
-  background: #f0fdf4; border: 1px solid #86efac;
-  color: #15803d; border-radius: 6px;
-  padding: 7px 10px; font-size: .78rem; font-family: monospace; font-weight: 600;
-}
-
-  /* ── Toast erreur ── */
-  .toast-error {
-    position: fixed;
-    top: 24px;
-    right: 24px;
-    z-index: 9999;
-    display: flex;
-    align-items: flex-start;
-    gap: 12px;
-    background: #fff;
-    border: 1px solid #fca5a5;
-    border-left: 4px solid var(--danger);
-    border-radius: var(--radius);
-    box-shadow: var(--shadow-lg);
-    padding: 16px 14px 12px 16px;
-    max-width: 420px;
-    min-width: 300px;
-  }
-  .toast-icon { color: var(--danger); flex-shrink: 0; margin-top: 1px; }
-  .toast-body { flex: 1; min-width: 0; }
-  .toast-title { font-weight: 700; font-size: .88rem; color: var(--danger); margin-bottom: 3px; }
-  .toast-message { font-size: .83rem; color: var(--gray-700); line-height: 1.4; }
-  .toast-close {
-    background: none; border: none; cursor: pointer;
-    color: var(--gray-400); padding: 2px; flex-shrink: 0;
-    border-radius: 4px; display:flex; align-items:center;
-  }
-  .toast-close:hover { color: var(--gray-700); background: var(--gray-100); }
-  .toast-progress { margin-top: 8px; height: 3px; background: var(--danger-bg); border-radius: 999px; overflow: hidden; }
-  .toast-progress-bar {
-    height: 100%;
-    background: var(--danger);
-    border-radius: 999px;
-    width: 100%;
-    animation: toast-drain linear forwards;
-  }
-  @keyframes toast-drain { from { width: 100%; } to { width: 0%; } }
-  .toast-slide-enter-active { transition: all .25s ease; }
-  .toast-slide-leave-active { transition: all .2s ease; }
-  .toast-slide-enter-from { opacity: 0; transform: translateX(40px); }
-  .toast-slide-leave-to   { opacity: 0; transform: translateX(40px); }
+.en-stock { padding: 8px 0; font-size: .93rem; font-weight: 600; }
+.en-stock.insuffisant { color: #b91c1c; }
 </style>
